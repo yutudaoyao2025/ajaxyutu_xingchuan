@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock, Tag } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ReadingProgress } from "@/components/reading-progress";
 import { Toc } from "@/components/toc";
+import AmbientGalaxy from "@/components/ambient-galaxy";
 import { mdxComponents } from "@/components/mdx/mdx-components";
 import { mdxOptions } from "@/lib/mdx";
 import { getAllPosts, getAdjacentPosts, getPost, type Post } from "@/lib/posts";
@@ -67,9 +68,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <ReadingProgress />
+      {/* 静默星尘氛围背景(§7 L2,文章详情页):fixed z-0,内容 relative z-10 在其上 */}
+      <AmbientGalaxy level="L2" />
+      <div className="relative z-10">
+        <ReadingProgress />
 
-      <article className="mx-auto max-w-6xl px-6 pb-20 pt-28 md:pt-36">
+        <article className="mx-auto max-w-6xl px-6 pb-20 pt-28 md:pt-36">
         {/* 返回链接 */}
         <Link
           href="/blog"
@@ -150,6 +154,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           )}
         </nav>
       </article>
+      </div>
     </>
   );
 }

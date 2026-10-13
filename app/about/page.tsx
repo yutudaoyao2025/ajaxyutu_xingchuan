@@ -9,6 +9,7 @@ import { Timeline } from "@/components/timeline";
 import { CtaBand } from "@/components/cta-band";
 import { ButtonLink } from "@/components/ui/button";
 import { GithubIcon } from "@/components/icons";
+import AmbientGalaxy from "@/components/ambient-galaxy";
 import { profile, quickFacts } from "@/data/profile";
 import { nowList, skillGroups, timeline } from "@/data/growth";
 
@@ -26,16 +27,19 @@ const socialIcons = {
 export default function AboutPage() {
   return (
     <>
-      <PageHeader
-        label="ABOUT / 关于"
-        title="关于我"
-        description={profile.intro}
-        stats={[
-          { label: "方向", value: "前端工程化" },
-          { label: "状态", value: profile.status.label },
-          { label: "坐标", value: profile.location },
-        ]}
-      />
+      {/* 静默星尘氛围背景(§7 L1):fixed z-0,内容 relative z-10 在其上 */}
+      <AmbientGalaxy level="L1" />
+      <div className="relative z-10">
+        <PageHeader
+          label="ABOUT / 关于"
+          title="关于我"
+          description={profile.intro}
+          stats={[
+            { label: "方向", value: "前端工程化" },
+            { label: "状态", value: profile.status.label },
+            { label: "坐标", value: profile.location },
+          ]}
+        />
 
       {/* 个人介绍 + 档案侧栏 */}
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
@@ -153,6 +157,7 @@ export default function AboutPage() {
       </section>
 
       <CtaBand />
+      </div>
     </>
   );
 }

@@ -3,21 +3,22 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import GlobeSceneWrapper from "@/components/globe-scene-wrapper";
+import GalaxySceneWrapper from "@/components/galaxy-scene-wrapper";
 import TypewriterTitle from "@/components/typewriter-title";
 import { profile } from "@/data/profile";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * 首屏：全屏 3D 交互场景（科技黑 × 白，跟随主题）+ 打字机标题。
- * 3D 场景颜色随暗/亮主题切换（见 globe-scene.tsx），是真正的双主题签名首屏。
+ * 首屏:全屏 3D 交互场景「墨宇 · 知识星系」(three.js 命令式,跟随主题)+ 打字机标题。
+ * 3D 场景颜色随暗/亮主题切换(见 lib/galaxy/scene.ts setTheme),是真正的双主题签名首屏。
+ * 支持拖拽旋转 / 滚轮缩放 / 点击进入沉浸模式(Esc 退出)。
  */
 export function Hero() {
   return (
     <section className="home-hero">
-      {/* WebGL 3D 场景（客户端延迟挂载，颜色随主题） */}
-      <GlobeSceneWrapper />
+      {/* WebGL 3D 场景(客户端延迟挂载,颜色随主题;点击进入沉浸模式) */}
+      <GalaxySceneWrapper />
 
       {/* 文字对比增强：暗主题下的淡暗角 */}
       <div className="home-hero-vignette" aria-hidden />

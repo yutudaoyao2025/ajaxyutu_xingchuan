@@ -706,6 +706,103 @@ body {
     background: linear-gradient(to bottom, transparent 0%, var(--color-paper) 100%);
   }
 
+  /* ---------- 墨宇星系：场景挂载点 / 内页静默星尘 ---------- */
+  .galaxy-mount {
+    position: absolute;
+    inset: 0;
+  }
+  .ambient-galaxy {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- 墨宇星系：沉浸模式（html.galaxy-immersive，§3.3） ---------- */
+  /* 退场过渡（进入/退出都生效；framer-motion 的内联 opacity 用 !important 覆盖） */
+  header,
+  footer,
+  .home-hero-inner,
+  .home-hero-scroll,
+  .home-hero-vignette::after {
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.galaxy-immersive body {
+    overflow: hidden; /* 锁页面滚动 */
+  }
+  html.galaxy-immersive header,
+  html.galaxy-immersive footer,
+  html.galaxy-immersive .home-hero-scroll {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  html.galaxy-immersive .home-hero-inner {
+    opacity: 0.12 !important; /* Hero 文字退场但不消失 */
+  }
+  /* 暗角增强：::after radial 0 -> 0.55（§4.2 暗角） */
+  .home-hero-vignette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 80% 70% at 50% 46%,
+      rgba(6, 7, 9, 0) 0%,
+      rgba(6, 7, 9, 0.55) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+  html.galaxy-immersive .home-hero-vignette::after {
+    opacity: 1;
+  }
+
+  /* 沉浸模式 HUD：等宽小字，opacity 0.55，4s 后淡出 */
+  .galaxy-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 2.2rem;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-brand-ghost);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .galaxy-hud--visible {
+    opacity: 0.55;
+  }
+  .galaxy-hud-exit {
+    pointer-events: auto;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: transparent;
+    padding: 0.15rem 0.6rem;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .galaxy-hud-exit:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+  }
+
   /* ---------- CSS 3D 技能立方体 ---------- */
   .cube-scene {
     width: 160px;
