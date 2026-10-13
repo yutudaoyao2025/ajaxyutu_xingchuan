@@ -1,0 +1,67 @@
+---
+title: "Next.js 16 学习笔记：App Router 的静与动"
+excerpt: "从 Pages Router 的思维切换到 App Router，我重新理解了服务端组件、缓存边界与流式渲染。这篇笔记记录我踩过的坑。"
+date: "2026-10-05"
+tags: ["Next.js", "React", "前端"]
+featured: true
+---
+
+## 为什么重新学一遍 Next.js
+
+大二之前，我用 Vue 更多；进入实验室后，第一个全栈项目选了 Next.js。一开始我只是把它当成"能写后端的 React"，直到真正开始做性能优化，才发现 App Router 的默认行为和我以为的完全不一样。
+
+这篇笔记整理自我为「墨记」博客做架构选型时的实践。
+
+## 服务端组件：默认即服务端
+
+App Router 最大的心智转变是：**组件默认在服务端渲染**。只有文件顶部声明了 `"use client"` 的组件才会进入客户端包。
+
+```tsx
+// app/page.tsx —— 服务端组件，可以直接 await 数据
+export default async function HomePage() {
+  const posts = await getPosts();
+  return <PostList posts={posts} />;
+}
+```
+
+好处很直接：数据获取的代码可以留在组件里，首屏 HTML 在服务端就组装完成，客户端 JS 只负责交互部分。
+
+### 客户端的边界在哪里
+
+我的经验法则是：**把 `"use client"` 推到叶子节点**。一个页面里可能只有按钮、菜单、过滤器需要交互，那就只让这几个组件成为客户端组件，外层布局和数据全部留在服务端。
+
+<Callout type="note" title="经验">
+  如果一个客户端组件收到了不可序列化的 props（比如函数或类实例），说明客户端边界划错了位置。
+</Callout>
+
+## 缓存：从困惑到清醒
+
+Next.js 的缓存体系是我踩坑最多的地方。我的理解方式是按"边界"分层记忆：
+
+| 层级 | 说明 | 适用场景 |
+| --- | --- | --- |
+| 请求记忆化 | 同一次渲染中重复的 fetch 自动合并 | 组件树多处请求同一数据 |
+| 数据缓存 | fetch 结果跨请求持久化 | 不常变化的内容 |
+| 完整路由缓存 | 静态页面的 HTML 与 RSC Payload | 博客文章等静态内容 |
+| 客户端路由缓存 | 软导航时复用已访问过的页面 | 前进后退的流畅性 |
+
+`revalidate` 与 `cache` 选项的组合需要亲手试一遍才会有体感。建议拿一个真实页面做实验：写一个文章列表，分别用静态、动态、定时再生三种方式渲染，对比构建产物和响应时间。
+
+## 流式渲染与 loading
+
+`loading.tsx` 配合 Suspense，可以让页面外壳先到达用户眼前，慢的部分用骨架屏兜底。对博客来说，文章正文是静态的、未来接入的评论区是动态的，天然适合流式渲染。
+
+```tsx
+// app/blog/[slug]/loading.tsx
+export default function Loading() {
+  return <ArticleSkeleton />;
+}
+```
+
+## 小结
+
+- 默认服务端，客户端是例外，边界越窄越好
+- 缓存分层记忆：请求、数据、路由、客户端
+- 静态内容用静态渲染，动态内容用 Suspense 兜底
+
+下一篇写 React 19 的 `use()` 和 Actions——它们和 App Router 的配合，正在改变异步 UI 的写法。

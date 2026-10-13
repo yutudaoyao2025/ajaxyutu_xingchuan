@@ -1,0 +1,90 @@
+---
+title: "Tailwind CSS v4 迁移记：CSS 优先的配置哲学"
+excerpt: "从 tailwind.config.js 到 @theme，Tailwind v4 把配置搬进了 CSS。这篇记录墨记博客的迁移过程与设计令牌实践。"
+date: "2026-09-02"
+tags: ["Tailwind", "CSS", "工程化"]
+---
+
+## 迁移动机
+
+墨记博客需要一套可维护的设计令牌：品牌色、字体、圆角、动效曲线。在 Tailwind v3 里，这意味着维护一个几百行的 JS 配置文件；v4 允许把这一切写进 CSS，而且能用真正的 CSS 语法——变量、嵌套、calc。
+
+## 安装与入口变化
+
+v4 不再需要 `tailwind.config.js` 和 PostCSS 插件链，只需要一个 PostCSS 插件和一行导入：
+
+```bash
+npm install tailwindcss @tailwindcss/postcss
+```
+
+```js
+// postcss.config.mjs
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+export default config;
+```
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+```
+
+## 用 @theme 定义设计令牌
+
+设计令牌从 JS 配置搬进了 `@theme` 块，和 CSS 变量彻底打通：
+
+```css
+@theme {
+  --color-brand: #0d53af;
+  --color-brand-deep: #2044ab;
+  --font-sans: "Noto Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --radius-card: 16px;
+}
+```
+
+定义之后，`bg-brand`、`font-mono`、`rounded-card` 这些工具类自动可用；令牌本身也是标准 CSS 变量，可以在任意普通 CSS 里引用。
+
+### 动画与关键帧
+
+v4 把关键帧也放进了主题块，动画令牌和组件类就近维护：
+
+```css
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+```
+
+<Callout type="note" title="对比">
+  v3 的自定义动画要同时改 config 里的 keyframes 和 animation 两处；v4 一个 `--animate-*` 变量即可，关键帧就写在主题块里。
+</Callout>
+
+## 真实迁移中的三个坑
+
+1. **默认边框色变了**：v4 中 `border` 类默认使用 `currentColor`（v3 默认是 gray-200），依赖旧默认值的样式需要显式写成 `border-line`
+2. **任意值语法更严格**：`bg-[#0D53AF]` 依旧可用，但带空格和下划线的组合要注意转义规则
+3. **`@apply` 依然可用**，但复杂组件更推荐直接写 CSS 类，放进 `@layer components` 里统一管理
+
+第 1 条我踩得最久：升级后一批卡片的边框"消失"了，排查半天才发现是默认色变化，显式声明之后恢复。
+
+## 设计系统的收益
+
+迁移完成后，墨记的设计语言收敛成了 `globals.css` 里的一个 `@theme` 块加一组组件类。改一个品牌色变量，全站的按钮、链接、时间线节点一起变——这正是"设计系统"该有的样子。
+
+## 小结
+
+- v4 是 CSS 优先：配置即 CSS，令牌即变量
+- `@theme` 加 `@layer` 覆盖了 v3 config 的大部分能力
+- 迁移真正的成本在生态兼容，而不在语法本身

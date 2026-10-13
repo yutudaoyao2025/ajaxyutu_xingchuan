@@ -1,0 +1,27 @@
+import type { TimelineItem } from "@/data/growth";
+
+/** 垂直时间线：等宽日期 + 品牌色节点 */
+export function Timeline({ items }: { items: TimelineItem[] }) {
+  return (
+    <ol className="relative space-y-10 border-l border-line pl-8">
+      {items.map((item) => (
+        <li key={item.date} className="relative">
+          <span
+            className="absolute -left-1.5 top-2 h-2.5 w-2.5 rounded-full border-2 border-brand bg-paper"
+            aria-hidden
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-sm font-medium text-brand">{item.date}</span>
+            <span className="rounded-md bg-brand-ghost px-2 py-0.5 font-mono text-[10px] text-brand">
+              {item.tag}
+            </span>
+          </div>
+          <h3 className="mt-2 text-base font-bold tracking-tight">{item.title}</h3>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+            {item.description}
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}

@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { site } from "@/data/site";
+import { profile } from "@/data/profile";
+import { GithubIcon } from "@/components/icons";
+import { useTheme } from "@/components/theme-provider";
+import { cn } from "@/lib/utils";
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggle } = useTheme();
+
+  /* 滚动后导航栏变为毛玻璃 */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* 路由变化时关闭移动端菜单 */
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  /* 菜单打开时锁定页面滚动 */
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  /* 主题联动派生样式（语义色，随暗/亮主题自动切换） */
+  const brandText = "text-ink";
+  const brandSub = "text-muted";
+  const navLink = (active: boolean) =>
+    active ? "font-medium text-brand" : "text-ink-soft hover:text-ink";
+  const underline = "bg-brand";
+  const iconBtn = "border-line text-muted hover:border-brand/40 hover:text-brand";
+  const ctaBtn = "bg-brand text-paper hover:bg-brand-deep";
+  const burger = "border-line text-ink";
+
+  /* 主题切换按钮（颜色随导航当前文字色，暗首屏/亮内容都可见） */
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
+      title={theme === "dark" ? "亮色模式" : "暗色模式"}
+      className={cn(
+        "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+        iconBtn,
+      )}
+    >
+      {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+    </button>
+  );
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        scrolled
+          ? "border-b border-line bg-paper/85 backdrop-blur-xl"
+          : "border-b border-transparent",
+      )}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        {/* Logo */}
+        <Link href="/" className="group flex items-center gap-2.5" aria-label={`${site.name}，返回首页`}>
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand-bright),var(--color-brand-deep))] text-[15px] font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+            {profile.initial}
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className={cn("text-[15px] font-bold tracking-tight", brandText)}>{site.name}</span>
+            <span className={cn("mt-0.5 font-mono text-[10px] tracking-[0.2em]", brandSub)}>
+              {site.nameEn}.BLOG
+            </span>
+          </span>
+        </Link>
+
+        {/* 桌面端导航 */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
+          {site.nav.map((item) => {
+            const active =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative rounded-lg px-3.5 py-2 text-sm transition-colors",
+                  navLink(active),
+                )}
+              >
+                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    className={cn("absolute inset-x-3.5 -bottom-px h-0.5 rounded-full", underline)}
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* 桌面端右侧操作区 */}
+        <div className="hidden items-center gap-2 md:flex">
+          {themeButton}
+          <a
+            href={profile.socials[0].href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+              iconBtn,
+            )}
+          >
+            <GithubIcon size={15} />
+          </a>
+          <Link
+            href="/about"
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors",
+              ctaBtn,
+            )}
+          >
+            联系我
+            <ArrowUpRight size={14} />
+          </Link>
+        </div>
+
+        {/* 移动端操作区：主题切换 + 菜单 */}
+        <div className="flex items-center gap-2 md:hidden">
+          {themeButton}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-lg border",
+              burger,
+            )}
+            aria-label="打开菜单"
+          >
+            <Menu size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* 移动端全屏抽屉 */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="fixed inset-0 z-50 flex flex-col bg-paper md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <div className="flex h-16 shrink-0 items-center justify-between px-6">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand-bright),var(--color-brand-deep))] text-[15px] font-bold text-white">
+                  {profile.initial}
+                </span>
+                <span className="text-[15px] font-bold tracking-tight">{site.name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink"
+                aria-label="关闭菜单"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <nav className="flex flex-1 flex-col justify-center px-6" aria-label="移动端导航">
+              {site.nav.map((item, index) => {
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.08 * index + 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        "flex items-center justify-between border-b border-line py-6 text-3xl font-bold tracking-tight transition-colors",
+                        active ? "text-brand" : "text-ink",
+                      )}
+                    >
+                      {item.label}
+                      <span className="font-mono text-xs text-muted">0{index + 1}</span>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
+            <div className="shrink-0 px-6 pb-10 font-mono text-xs leading-relaxed text-muted">
+              <p>{profile.location}</p>
+              <p className="mt-1">{profile.email}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
