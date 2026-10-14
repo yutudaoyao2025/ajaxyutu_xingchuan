@@ -128,8 +128,12 @@ export class GalaxyScene {
     uScale: { value: 480 },
     uFlow: { value: 1 },
     uTwinkle: { value: 1 },
-    uArmColors: { value: [] as THREE.Color[] },
-    uArmColorsB: { value: [] as THREE.Color[] },
+    uArmColors: {
+      value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()],
+    },
+    uArmColorsB: {
+      value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()],
+    },
     uCoreColor: { value: new THREE.Color() },
     uDustColor: { value: new THREE.Color() },
     uFarColor: { value: new THREE.Color() },
