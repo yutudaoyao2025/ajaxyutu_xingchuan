@@ -11,14 +11,13 @@ export function PageHeader({
   stats?: { label: string; value: string }[];
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-line/60">
-      <div className="absolute inset-0 grid-texture" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-6 pb-12 pt-24 md:pt-28">
+    <header className="relative overflow-hidden border-b border-line/40">
+      <div className="relative mx-auto max-w-6xl px-6 pb-8 pt-16 md:pt-20">
         <p className="mono-label text-brand">{label}</p>
-        <h1 className="mt-3.5 text-4xl font-bold tracking-tight md:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">{description}</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted md:text-base">{description}</p>
         {stats && stats.length > 0 && (
-          <dl className="mt-9 flex flex-wrap gap-x-12 gap-y-5">
+          <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
             {stats.map((item) => (
               <div key={item.label}>
                 <dt className="font-mono text-xs text-muted">{item.label}</dt>

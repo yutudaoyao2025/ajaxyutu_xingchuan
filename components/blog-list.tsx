@@ -35,7 +35,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
   return (
     <div>
       {/* 工具栏：搜索 + 标签 */}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
           <Search
             size={15}
@@ -52,7 +52,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="标签筛选">
+        <div className="flex flex-wrap gap-2 lg:justify-end" role="group" aria-label="标签筛选">
           <button
             type="button"
             onClick={() => setActiveTag(null)}
@@ -60,7 +60,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
             className={cn(
               "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
               activeTag === null
-                ? "border-brand bg-brand text-white"
+                ? "border-[#2563eb] bg-[#2563eb] text-white"
                 : "border-line bg-surface text-muted hover:border-brand/40 hover:text-brand",
             )}
           >
@@ -75,7 +75,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
               className={cn(
                 "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
                 activeTag === tag
-                  ? "border-brand bg-brand text-white"
+                  ? "border-[#2563eb] bg-[#2563eb] text-white"
                   : "border-line bg-surface text-muted hover:border-brand/40 hover:text-brand",
               )}
             >

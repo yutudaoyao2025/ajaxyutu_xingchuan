@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 export function CtaBand() {
   return (
     <section className="mx-auto max-w-6xl px-6 pb-24 md:pb-32">
-      <div className="hero-gradient relative overflow-hidden rounded-[24px] px-8 py-14 text-center text-white md:px-16 md:py-20">
+      <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#1e3a8a_0%,#2563eb_55%,#3b82f6_100%)] px-8 py-14 text-center text-white md:px-16 md:py-20">
         <div className="absolute inset-0 hero-grid" aria-hidden />
         <div className="absolute inset-0 noise opacity-[0.1] mix-blend-overlay" aria-hidden />
         <div className="relative">
