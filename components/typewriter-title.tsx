@@ -9,16 +9,16 @@ import { useEffect, useState } from "react";
 
 const COPY = [
   {
-    title: "你好，我是 YJH",
-    subtitle: "墨记 · 记录学习与成长",
+    title: "你好，我是 Ajax玉兔",
+    subtitle: "记录学习与成长",
   },
   {
     title: "把成长写成文档",
     subtitle: "Web 前端工程化 · 性能优化 · 计算机基础",
   },
   {
-    title: "Hello, I'm YJH",
-    subtitle: "Building in public · 南昌理工学院",
+    title: "Hello, I'm Ajax玉兔",
+    subtitle: "Building in public · 江西水利电力大学",
   },
 ];
 

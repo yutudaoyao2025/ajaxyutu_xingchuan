@@ -14,15 +14,13 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-line bg-surface">
+    <footer className="relative z-10 border-t border-line/60 bg-surface/55 backdrop-blur-xl">
       <div className="mx-auto max-w-6xl px-6 py-14">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           {/* 品牌区 */}
           <div>
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand-bright),var(--color-brand-deep))] text-[15px] font-bold text-white">
-                {profile.initial}
-              </span>
+              <img src="/avatar.jpg" alt={site.name} width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
               <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-bold tracking-tight">{site.name}</span>
                 <span className="mt-0.5 font-mono text-[10px] tracking-[0.2em] text-muted">

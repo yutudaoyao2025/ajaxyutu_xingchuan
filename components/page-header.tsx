@@ -11,9 +11,9 @@ export function PageHeader({
   stats?: { label: string; value: string }[];
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-line bg-surface">
+    <header className="relative overflow-hidden border-b border-line/60">
       <div className="absolute inset-0 grid-texture" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-6 pb-14 pt-32 md:pt-40">
+      <div className="relative mx-auto max-w-6xl px-6 pb-12 pt-24 md:pt-28">
         <p className="mono-label text-brand">{label}</p>
         <h1 className="mt-3.5 text-4xl font-bold tracking-tight md:text-5xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">{description}</p>

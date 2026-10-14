@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_SC, JetBrains_Mono } from "next/font/google";
+import { Noto_Sans_SC, JetBrains_Mono, Noto_Serif_SC } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import ThemeProvider from "@/components/theme-provider";
@@ -16,6 +16,13 @@ const notoSansSC = Noto_Sans_SC({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+/* 标题展示字体：思源宋体，比黑体更有韵味、不板正 */
+const notoSerifSC = Noto_Serif_SC({
+  subsets: ["latin"],
+  variable: "--font-noto-serif-sc",
   display: "swap",
 });
 
@@ -70,7 +77,7 @@ export default function RootLayout({
       lang="zh-CN"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${notoSansSC.variable} ${jetbrainsMono.variable}`}
+      className={`${notoSansSC.variable} ${jetbrainsMono.variable} ${notoSerifSC.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

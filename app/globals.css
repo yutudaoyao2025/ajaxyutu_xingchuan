@@ -23,6 +23,7 @@
   --color-brand-deep: #000000; /* 渐变深端 */
   --color-brand-ink: #171717; /* 墨黑 */
   --color-brand-ghost: rgba(0, 0, 0, 0.04); /* 强调浅底 */
+  --color-pop: #2563eb; /* 点缀蓝（博客标题等；非墨蓝，现代蓝） */
 
   /* ---------- 圆角 ---------- */
   --radius-card: 16px;
@@ -82,6 +83,7 @@
   --color-brand-deep: #d4d4d4;
   --color-brand-ink: #e5e5e5;
   --color-brand-ghost: rgba(255, 255, 255, 0.06); /* 强调浅底 */
+  --color-pop: #60a5fa; /* 点缀蓝（暗主题提亮，保证可读） */
 }
 
 /* 主题切换过渡（两个主题都生效） */
@@ -609,10 +611,11 @@ body {
   }
   .home-title {
     margin-top: 1.75rem;
-    font-size: clamp(2.1rem, 6vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.14;
+    font-family: var(--font-noto-serif-sc), var(--font-sans);
+    font-size: clamp(2.2rem, 6.4vw, 4rem);
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.16;
     color: var(--color-ink);
     min-height: 1.2em; /* 打字时防止高度抖动 */
   }
@@ -738,7 +741,7 @@ body {
     pointer-events: none;
   }
   html.galaxy-immersive .home-hero-inner {
-    opacity: 0.12 !important; /* Hero 文字退场但不消失 */
+    opacity: 0 !important; /* 沉浸模式：Hero 文字完全退场，无干扰 */
   }
   /* 暗角增强：::after radial 0 -> 0.55（§4.2 暗角） */
   .home-hero-vignette::after {

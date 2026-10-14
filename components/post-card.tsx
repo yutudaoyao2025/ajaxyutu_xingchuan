@@ -51,7 +51,7 @@ export function PostCard({
 
           {/* 中：标题与摘要 */}
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold leading-snug tracking-tight transition-colors group-hover:text-brand">
+            <h3 className="text-lg font-bold leading-snug tracking-tight text-pop transition-opacity group-hover:opacity-70">
               {post.title}
             </h3>
             <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">
@@ -107,7 +107,7 @@ export function PostCard({
               {post.readingTime} min
             </span>
           </div>
-          <h3 className="text-lg font-bold leading-snug tracking-tight transition-colors group-hover:text-brand">
+          <h3 className="text-lg font-bold leading-snug tracking-tight text-pop transition-opacity group-hover:opacity-70">
             {post.title}
           </h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-muted">{post.excerpt}</p>

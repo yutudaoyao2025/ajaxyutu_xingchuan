@@ -73,16 +73,20 @@ export function SiteHeader() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled
-          ? "border-b border-line bg-paper/85 backdrop-blur-xl"
+          ? "border-b border-line/60 bg-paper/55 backdrop-blur-xl"
           : "border-b border-transparent",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         {/* Logo */}
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${site.name}，返回首页`}>
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand-bright),var(--color-brand-deep))] text-[15px] font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
-            {profile.initial}
-          </span>
+          <img
+            src="/avatar.jpg"
+            alt={site.name}
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-[10px] object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+          />
           <span className="flex flex-col leading-none">
             <span className={cn("text-[15px] font-bold tracking-tight", brandText)}>{site.name}</span>
             <span className={cn("mt-0.5 font-mono text-[10px] tracking-[0.2em]", brandSub)}>
@@ -175,9 +179,7 @@ export function SiteHeader() {
           >
             <div className="flex h-16 shrink-0 items-center justify-between px-6">
               <span className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,var(--color-brand-bright),var(--color-brand-deep))] text-[15px] font-bold text-white">
-                  {profile.initial}
-                </span>
+                <img src="/avatar.jpg" alt={site.name} width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
                 <span className="text-[15px] font-bold tracking-tight">{site.name}</span>
               </span>
               <button

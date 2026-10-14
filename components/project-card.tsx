@@ -37,7 +37,7 @@ export function ProjectCard({ project }: { project: Project }) {
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
       className={cn(
-        "card group h-full overflow-hidden transition-shadow duration-300 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.35)]",
+        "card group h-full overflow-hidden bg-surface/70 backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_24px_50px_-24px_rgba(0,0,0,0.35)]",
         project.featured && "ring-1 ring-brand/15",
       )}
     >
@@ -90,7 +90,7 @@ export function ProjectCard({ project }: { project: Project }) {
         </ul>
 
         {/* 数据指标 */}
-        <dl className="grid grid-cols-3 gap-3 rounded-xl bg-paper p-4">
+        <dl className="grid grid-cols-3 gap-3 rounded-xl bg-paper/50 p-4">
           {project.metrics.map((metric) => (
             <div key={metric.label}>
               <dd className="font-mono text-lg font-bold text-brand">{metric.value}</dd>

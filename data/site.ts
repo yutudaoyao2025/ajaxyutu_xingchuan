@@ -4,14 +4,14 @@
  */
 export const site = {
   /** 站名（中文） */
-  name: "墨记",
+  name: "Ajax玉兔",
   /** 站名（英文标识，用于等宽字体展示） */
-  nameEn: "MOJI",
+  nameEn: "AJAX",
   slogan: "记录学习与成长",
   description:
-    "YJH 的个人博客。计算机科学与技术大二在读，这里记录学习笔记、工程实践与前端性能优化的思考。",
+    "易锦浩的个人博客。就读于江西水利电力大学计算机科学与技术专业，IB 信息协同实验室负责人，这里记录学习笔记、工程实践与前端性能优化的思考。",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  author: "YJH",
+  author: "易锦浩",
   keywords: [
     "个人博客",
     "前端开发",

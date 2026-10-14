@@ -84,7 +84,23 @@ export default function AboutPage() {
           {/* 侧栏：档案卡片 + 3D 立方体 */}
           <aside className="flex flex-col gap-6">
             <div className="card p-6">
-              <p className="mono-label text-muted">档案 / PROFILE</p>
+              <div className="flex flex-col items-center gap-3 text-center">
+                <img
+                  src="/avatar.jpg"
+                  alt={profile.name}
+                  width={96}
+                  height={96}
+                  className="h-24 w-24 rounded-2xl object-cover ring-1 ring-line"
+                />
+                <div>
+                  <p className="text-lg font-bold tracking-tight">{profile.name}</p>
+                  <p className="mt-1 text-sm text-muted">{profile.role}</p>
+                  <p className="mt-1 font-mono text-xs text-brand">
+                    {profile.lab} · {profile.labRole}
+                  </p>
+                </div>
+              </div>
+              <p className="mono-label mt-6 text-muted">档案 / PROFILE</p>
               <dl className="mt-5 space-y-4">
                 {quickFacts.map((fact) => (
                   <div
