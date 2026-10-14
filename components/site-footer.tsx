@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowUp, Mail, Video } from "lucide-react";
 import { site } from "@/data/site";
 import { profile } from "@/data/profile";
@@ -15,17 +12,21 @@ const socialIcons = {
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
-  const pathname = usePathname();
-  const showNav = pathname === "/about"; // 仅关于页保留页脚导航栏
 
   return (
     <footer className="relative z-10 border-t border-line/40 bg-transparent">
       <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className={`grid gap-10 ${showNav ? "md:grid-cols-[1.5fr_1fr_1fr]" : "md:grid-cols-[1.5fr_1fr]"}`}>
+        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           {/* 品牌区 */}
           <div>
             <Link href="/" className="flex items-center gap-2.5">
-              <img src="/avatar.jpg" alt={site.name} width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
+              <img
+                src="/avatar.jpg"
+                alt={site.name}
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-[10px] object-cover"
+              />
               <span className="flex flex-col leading-none">
                 <span className="text-[15px] font-bold tracking-tight">{site.name}</span>
                 <span className="mt-0.5 font-mono text-[10px] tracking-[0.2em] text-muted">
@@ -41,24 +42,22 @@ export function SiteFooter() {
             <p className="mt-4 font-mono text-xs text-muted">{profile.location}</p>
           </div>
 
-          {/* 导航（仅关于页保留） */}
-          {showNav && (
-            <nav aria-label="页脚导航">
-              <p className="mono-label text-muted">导航</p>
-              <ul className="mt-5 space-y-3 text-sm">
-                {site.nav.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-ink-soft transition-colors hover:text-brand"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          {/* 导航 */}
+          <nav aria-label="页脚导航">
+            <p className="mono-label text-muted">导航</p>
+            <ul className="mt-5 space-y-3 text-sm">
+              {site.nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-ink-soft transition-colors hover:text-brand"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* 联系方式 */}
           <div>

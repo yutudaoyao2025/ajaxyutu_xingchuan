@@ -201,7 +201,7 @@ export class GalaxyScene {
       this.targetDistance = 9;
     }
     if (this.reducedMotion) {
-      this.vBase = 0;
+      this.vBase = 0.03; // ambient 慢自转：背景点缀旋转，弱于中央星系
       this.baseVBase = 0;
     }
   }
@@ -287,9 +287,9 @@ export class GalaxyScene {
       this.farPoints = new THREE.Points(data.far, this.makePointsMaterial(1));
       spinGroup.add(this.dustPoints, this.farPoints);
       this.geometries.push(data.dust, data.far);
-      // §7:无彩色臂、无闪烁变色、alpha ±20% 微扰
+      // 中性无色(uFlow=0)，但保留可见闪烁(uTwinkle=1)与自转；alpha(<=0.32)压制亮度，不超中央星系
       this.shared.uFlow.value = 0;
-      this.shared.uTwinkle.value = 0.5;
+      this.shared.uTwinkle.value = 1;
     }
 
     this.setTheme(this.dark);

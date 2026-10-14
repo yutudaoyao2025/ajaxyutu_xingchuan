@@ -13,9 +13,9 @@
   /* ---------- 色彩（科技黑 × 白 · 亮色为默认） ---------- */
   --color-paper: #fafafa; /* 页面底：近白 */
   --color-surface: #ffffff; /* 卡片表面：纯白 */
-  --color-ink: #0a0a0a; /* 主文字：近黑 */
-  --color-ink-soft: #404040; /* 次级文字 */
-  --color-muted: #737373; /* 弱文字 */
+  --color-ink: #18181b; /* 主文字：锌灰阶（亮主题） */
+  --color-ink-soft: #3f3f46; /* 次级文字 */
+  --color-muted: #71717a; /* 弱文字 */
   --color-line: #e5e5e5; /* 分割线 */
   --color-line-strong: #d4d4d4; /* 强分割线 */
   --color-brand: #0a0a0a; /* 强调色：黑（亮色主题） */
@@ -74,8 +74,8 @@
   --color-paper: #0a0a0a; /* 页面底：近黑 */
   --color-surface: #141414; /* 卡片表面：微亮 */
   --color-ink: #fafafa; /* 主文字：近白 */
-  --color-ink-soft: #a3a3a3; /* 次级文字 */
-  --color-muted: #737373; /* 弱文字 */
+  --color-ink-soft: #d4d4d8; /* 次级文字：锌灰 */
+  --color-muted: #a1a1aa; /* 弱文字：锌灰 */
   --color-line: #262626; /* 分割线 */
   --color-line-strong: #404040; /* 强分割线 */
   --color-brand: #fafafa; /* 强调色：白（暗色主题） */

@@ -41,25 +41,17 @@ export function ProjectCard({ project }: { project: Project }) {
         project.featured && "ring-1 ring-brand/15",
       )}
     >
-      {/* 渐变封面 */}
-      <div
-        className="relative flex h-40 flex-col justify-end overflow-hidden p-5"
-        style={{ background: project.gradient }}
-      >
-        <div className="absolute inset-0 hero-grid opacity-50" aria-hidden />
-        {project.featured && (
-          <span className="absolute right-4 top-4 rounded-md bg-white/15 px-2 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm">
-            FEATURED
-          </span>
-        )}
-        <span className="relative font-mono text-[11px] text-white/60">{project.period}</span>
-        <h2 className="relative mt-1 text-2xl font-bold tracking-tight text-white">
-          {project.name}
-        </h2>
-      </div>
-
-      {/* 卡片内容 */}
+      {/* 卡片内容（透明卡，无封面背景，仅边框区分） */}
       <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[11px] text-muted">{project.period}</span>
+          {project.featured && (
+            <span className="rounded-md border border-[#2563eb]/40 bg-[#2563eb]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#2563eb]">
+              FEATURED
+            </span>
+          )}
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight text-ink">{project.name}</h2>
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-xs text-brand">{project.role}</span>
           <div className="flex shrink-0 gap-1.5">

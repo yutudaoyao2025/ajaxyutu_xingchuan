@@ -1,23 +1,39 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import { PostCard } from "@/components/post-card";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const TAG_PREVIEW = 6; // 默认展示的标签数（其余收进「更多」选择器）
 
-/** 博客列表：搜索 + 标签筛选 + 布局动画 */
+/** 博客列表：搜索 + 标签选择器（可多选） + 布局动画 */
 export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
   const [query, setQuery] = useState("");
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeTags, setActiveTags] = useState<string[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  /* 点击外部关闭标签选择面板 */
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [pickerOpen]);
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     return posts.filter((post) => {
-      const matchTag = !activeTag || post.tags.includes(activeTag);
+      const matchTag =
+        activeTags.length === 0 || activeTags.some((tag) => post.tags.includes(tag));
       const matchKeyword =
         !keyword ||
         post.title.toLowerCase().includes(keyword) ||
@@ -25,17 +41,23 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
         post.tags.some((tag) => tag.toLowerCase().includes(keyword));
       return matchTag && matchKeyword;
     });
-  }, [posts, query, activeTag]);
+  }, [posts, query, activeTags]);
 
+  const toggleTag = (tag: string) =>
+    setActiveTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
   const reset = () => {
     setQuery("");
-    setActiveTag(null);
+    setActiveTags([]);
   };
+
+  const previewTags = tags.slice(0, TAG_PREVIEW);
 
   return (
     <div>
-      {/* 工具栏：搜索 + 标签 */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* 工具栏：搜索框 + 标签选择器（同一行、水平对齐） */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
           <Search
             size={15}
@@ -52,43 +74,101 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
           />
         </div>
 
-        <div className="flex flex-wrap gap-2 lg:justify-end" role="group" aria-label="标签筛选">
-          <button
-            type="button"
-            onClick={() => setActiveTag(null)}
-            aria-pressed={activeTag === null}
-            className={cn(
-              "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
-              activeTag === null
-                ? "border-[#2563eb] bg-[#2563eb] text-white"
-                : "border-line bg-surface text-muted hover:border-brand/40 hover:text-brand",
-            )}
-          >
-            全部
-          </button>
-          {tags.map((tag) => (
+        {/* 标签选择器 */}
+        <div
+          ref={pickerRef}
+          className="relative flex flex-wrap items-center gap-2 lg:justify-end"
+          role="group"
+          aria-label="标签筛选"
+        >
+          {/* 已选标签 chips（可点 × 移除） */}
+          {activeTags.map((tag) => (
             <button
               key={tag}
               type="button"
-              onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              aria-pressed={activeTag === tag}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
-                activeTag === tag
-                  ? "border-[#2563eb] bg-[#2563eb] text-white"
-                  : "border-line bg-surface text-muted hover:border-brand/40 hover:text-brand",
-              )}
+              onClick={() => toggleTag(tag)}
+              className="group inline-flex items-center gap-1 rounded-lg border border-[#2563eb] bg-[#2563eb] px-2.5 py-1.5 font-mono text-xs text-white transition-colors"
             >
               #{tag}
+              <X size={11} className="opacity-70 transition-opacity group-hover:opacity-100" />
             </button>
           ))}
+
+          {/* 未选中时展示前几个预览标签 */}
+          {activeTags.length === 0 &&
+            previewTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleTag(tag)}
+                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-[#2563eb]/40 hover:text-[#2563eb]"
+              >
+                #{tag}
+              </button>
+            ))}
+
+          {/* 更多 / 已选数 */}
+          <button
+            type="button"
+            onClick={() => setPickerOpen((open) => !open)}
+            aria-expanded={pickerOpen}
+            className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-brand/40 hover:text-brand"
+          >
+            {activeTags.length > 0 ? `已选 ${activeTags.length}` : "更多"}
+            <ChevronDown size={12} className={cn("transition-transform", pickerOpen && "rotate-180")} />
+          </button>
+
+          {/* 标签选择面板（多选） */}
+          <AnimatePresence>
+            {pickerOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className="absolute right-0 top-full z-20 mt-2 w-72 max-w-[82vw] rounded-xl border border-line bg-surface p-3 shadow-2xl"
+              >
+                <p className="mono-label mb-2.5 text-muted">选择标签 · 可多选</p>
+                <div className="flex max-h-60 flex-wrap gap-2 overflow-y-auto">
+                  {tags.map((tag) => {
+                    const active = activeTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        aria-pressed={active}
+                        className={cn(
+                          "rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-colors",
+                          active
+                            ? "border-[#2563eb] bg-[#2563eb] text-white"
+                            : "border-line bg-transparent text-muted hover:border-[#2563eb]/40 hover:text-[#2563eb]",
+                        )}
+                      >
+                        #{tag}
+                      </button>
+                    );
+                  })}
+                </div>
+                {activeTags.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTags([])}
+                    className="mt-3 font-mono text-xs text-muted transition-colors hover:text-ink"
+                  >
+                    清除所选
+                  </button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* 结果统计（无障碍实时区域） */}
-      <p className="mt-9 font-mono text-xs text-muted" aria-live="polite">
+      <p className="mt-6 font-mono text-xs text-muted" aria-live="polite">
         共 {filtered.length} 篇文章
-        {activeTag ? ` · #${activeTag}` : ""}
+        {activeTags.length > 0 ? ` · ${activeTags.map((tag) => `#${tag}`).join(" ")}` : ""}
         {query.trim() ? ` · 关键词「${query.trim()}」` : ""}
       </p>
 

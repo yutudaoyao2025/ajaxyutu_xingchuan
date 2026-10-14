@@ -402,22 +402,22 @@ export function buildAmbientGalaxy(level: "L1" | "L2", mobile: boolean): Ambient
         generateArmParticles(round(100), { escapeRatio: 0, scale: 0.4 }), // 400 点缩到 40%
       ),
       dust: buildDustGeometry({
-        count: round(900),
-        alphaRange: [0.06, 0.28], // 合计 <= 0.32
-        sizeRange: [0.7, 1.3],
+        count: round(1500),
+        alphaRange: [0.06, 0.3], // 合计 <= 0.32
+        sizeRange: [0.7, 1.5],
         arm: 4,
       }),
-      far: buildFarGeometry(round(320), [0.1, 0.32], [0.6, 1.1]),
+      far: buildFarGeometry(round(700), [0.1, 0.34], [0.6, 1.2]),
     };
   }
   return {
     spiral: null,
     dust: buildDustGeometry({
-      count: round(500),
-      alphaRange: [0.04, 0.18], // 合计 <= 0.20
-      sizeRange: [0.7, 1.3],
+      count: round(850),
+      alphaRange: [0.04, 0.2], // 合计 <= 0.20
+      sizeRange: [0.7, 1.5],
       arm: 4,
     }),
-    far: buildFarGeometry(round(220), [0.06, 0.2], [0.6, 1.1]),
+    far: buildFarGeometry(round(420), [0.06, 0.22], [0.6, 1.2]),
   };
 }
