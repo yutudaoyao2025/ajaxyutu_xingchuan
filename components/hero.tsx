@@ -9,7 +9,7 @@ import TypewriterTitle from "@/components/typewriter-title";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * 首屏：全屏 3D 交互场景「墨宇 · 知识星系」(three.js 命令式，跟随主题) + 打字机标题。
+ * 首屏：全屏 3D 交互场景「星川 · 知识星系」(three.js 命令式，跟随主题) + 打字机标题。
  * 极简构成：星系 + 打字标题 + 单一「开始阅读」入口；简介 / 焦点等信息移至「关于」页。
  * 支持拖拽旋转 / 滚轮缩放 / 点击进入沉浸模式(Esc 退出，沉浸时文字完全退场)。
  */
@@ -56,9 +56,6 @@ export function Hero() {
         <span className="mono-label">SCROLL</span>
         <ChevronDown size={14} className="animate-bounce" />
       </motion.div>
-
-      {/* 底部渐变：3D 场景淡出到内容区底色 */}
-      <div className="home-hero-fadeout" aria-hidden />
     </section>
   );
 }

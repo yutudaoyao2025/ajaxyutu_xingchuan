@@ -1,8 +1,8 @@
-# 墨记 · MOJI Blog
+# 星川 · XingChuan Blog
 
 > 把每一天的成长，都写成文档。
 
-一个计算机科学与技术专业大二学生的个人博客。用于记录学习与成长历程，同时作为**前端工程化与性能优化的练兵场**。
+一个计算机科学与技术专业大二学生的个人博客（域名 ajaxyutu.com）。用于记录学习与成长历程，同时作为**全栈工程与性能优化的练兵场**。
 
 技术栈：**Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX + Framer Motion**，部署目标为 Vercel（后续接入数据库后增加全栈能力）。
 
@@ -29,7 +29,7 @@ npm run typecheck
 
 ## 功能特性
 
-- **设计系统**：墨蓝设计基因（#0065B9 → #2044AB 渐变 + 品牌蓝 #0D53AF），全部令牌化于 `app/globals.css` 的 `@theme`
+- **设计系统**：科技黑 × 白设计基因（黑白灰阶 + 点缀蓝 #2563EB），全部令牌化于 `app/globals.css` 的 `@theme`
 - **多端适配**：移动（< 768px）/ 平板 / 桌面三档断点，移动端全屏抽屉导航，触控友好的交互尺寸
 - **博客系统**：MDX 内容管线，构建期编译，自动生成目录锚点与阅读时长
 - **代码块增强**：shiki 语法高亮 + 语言标签 + 一键复制
@@ -39,7 +39,7 @@ npm run typecheck
 ## 目录结构
 
 ```
-moji-blog/
+xingchuan/
 ├── app/                        # Next.js App Router
 │   ├── layout.tsx              # 根布局（字体 / metadata / 导航 / 页脚）
 │   ├── template.tsx            # 路由过渡动画
@@ -62,8 +62,7 @@ moji-blog/
 │   ├── tech-marquee.tsx        # 技术栈跑马灯（纯 CSS）
 │   ├── timeline.tsx            # 时间线
 │   ├── project-card.tsx        # 项目卡片（3D 倾斜）
-│   ├── skill-bars.tsx          # 技能进度条
-│   ├── skills-cube.tsx         # CSS 3D 技能立方体
+│   ├── skill-cards.tsx          # 技术栈卡片墙（分组陈列，无熟练度）
 │   ├── blog-list.tsx           # 博客列表交互（客户端）
 │   ├── reading-progress.tsx    # 阅读进度条
 │   ├── toc.tsx                 # 文章目录

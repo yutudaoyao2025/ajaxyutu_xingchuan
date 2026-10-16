@@ -24,9 +24,9 @@ export const projects: Project[] = [
     slug: "yixun-app",
     name: "易迅 APP",
     role: "前端负责人 / 全栈协作",
-    period: "2025.06 — 进行中",
+    period: "2026.09.05 — 2026.10.09",
     summary:
-      "面向 IB 信息协同实验室成员的通讯录应用，支持成员信息管理、楼中楼讨论、地图定位与邀请码准入。",
+      "面向 IB 信息协同实验室成员的通讯录应用，支持成员信息管理、楼中楼讨论、地图定位与邀请码准入。源码位于 C:\\Users\\yJH\\Desktop\\address-book。",
     highlights: [
       "基于 UniApp + Vue 3 + TypeScript + Pinia 重构，H5 与 Android 双端发布",
       "后端 Spring Boot 3 + MySQL 8，完成 30 名成员数据迁移与权限分级",
@@ -43,18 +43,18 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "moji-blog",
-    name: "墨记 · 个人博客",
+    slug: "xingchuan",
+    name: "星川 · 个人博客",
     role: "独立设计与开发",
-    period: "2026.09 — 进行中",
+    period: "2026.09.30 — 至今（维护中）",
     summary:
-      "基于 Next.js 16 的个人博客，自建设计系统与动效体系，MDX 内容管线，面向多端适配与性能优化实践。",
+      "基于 Next.js 16 的个人博客（域名 ajaxyutu.com），自建设计系统与动效体系，MDX 内容管线，面向多端适配与性能优化实践。",
     highlights: [
-      "墨蓝设计系统：色彩 / 字体 / 圆角 / 动效曲线全部令牌化",
-      "Framer Motion 滚动叙事 + CSS 3D 交互，尊重 prefers-reduced-motion",
+      "科技黑 × 白设计系统：色彩 / 字体 / 圆角 / 动效曲线全部令牌化，暗亮双主题零重建切换",
+      "three.js 命令式「星川 · 知识星系」3D 首屏 + 全屏粒子氛围背景",
       "构建期 MDX 编译，目录锚点与阅读时长自动生成",
     ],
-    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "MDX", "Framer Motion"],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "MDX", "Framer Motion", "three.js"],
     metrics: [
       { value: "5", label: "内容页面" },
       { value: "3", label: "适配断点" },
@@ -68,8 +68,9 @@ export const projects: Project[] = [
     slug: "campusnote",
     name: "CampusNote",
     role: "独立开发",
-    period: "2025.03 — 2025.08",
-    summary: "课程笔记与知识管理工具，支持 Markdown 编辑、标签归类与学习进度追踪。",
+    period: "2026.09.05 — 2026.10.15",
+    summary:
+      "课程笔记与知识管理工具，支持 Markdown 编辑、标签归类与学习进度追踪。源码位于 D:\\uniapp\\CampusNote。",
     highlights: [
       "编辑器支持实时预览与本地草稿自动保存",
       "按课程 / 标签双维度组织笔记，支持全文搜索",

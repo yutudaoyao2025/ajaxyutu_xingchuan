@@ -23,7 +23,7 @@ const techStack = [
 export function TechMarquee() {
   return (
     <section
-      className="overflow-hidden border-y border-line bg-surface py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+      className="overflow-hidden border-y border-line py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
       aria-label="技术栈"
     >
       <div className="flex w-max animate-marquee">

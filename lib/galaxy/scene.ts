@@ -1,5 +1,5 @@
 /**
- * 墨宇 · 知识星系 —— GalaxyScene 命令式场景类（设计文档 §3 / §5 / §6 / §7）
+ * 星川 · 知识星系 —— GalaxyScene 命令式场景类（设计文档 §3 / §5 / §6 / §7）
  *
  * 框架无关:React 只负责挂载/卸载(见 components/galaxy-scene.tsx)。
  * - init(mount) / dispose() / setTheme(dark)
@@ -112,6 +112,7 @@ export class GalaxyScene {
   private armPoints: THREE.Points | null = null;
   private dustPoints: THREE.Points | null = null;
   private farPoints: THREE.Points | null = null;
+  private widePoints: THREE.Points | null = null;
   private corePoints: THREE.Points | null = null;
   private linkLines: THREE.LineSegments | null = null;
   private glowSprite: THREE.Sprite | null = null;
@@ -128,6 +129,7 @@ export class GalaxyScene {
     uScale: { value: 480 },
     uFlow: { value: 1 },
     uTwinkle: { value: 1 },
+    uDepthFade: { value: new THREE.Vector2(9, 17) }, // hero 基准;ambient 盘层在 init 改 12->32,远星壳独立 14->44
     uArmColors: {
       value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()],
     },
@@ -176,6 +178,12 @@ export class GalaxyScene {
   private readyReported = false;
   private needsRender = true;
   private io: IntersectionObserver | null = null;
+  /** 布局观察者:CSS 延迟应用(dev 模式样式后到)/字体加载/滚动条出现都会改变挂载点尺寸,
+   *  仅靠 window resize 会漏掉 —— 曾导致 canvas 按错误高度(如 88px)定格、粒子只在窄条可见 */
+  private ro: ResizeObserver | null = null;
+  /** 上次 applySize 的测量值(变化才重建绘图缓冲) */
+  private sizeW = 0;
+  private sizeH = 0;
   private visibleRatio = 1;
   private wheelEnabled = true;
   private resizeTimer: number | null = null;
@@ -284,12 +292,20 @@ export class GalaxyScene {
         this.geometries.push(data.spiral);
       }
       this.dustPoints = new THREE.Points(data.dust, this.makePointsMaterial(1));
-      this.farPoints = new THREE.Points(data.far, this.makePointsMaterial(1));
+      /* v5.2 远星壳独立 depthFade(14->44):壳层是「天空」,落在画面上方的粒子天然视深
+         15-28,与盘层共享衰减会被压到不可见(曾导致屏幕上方 1/4 完全空白) */
+      this.farPoints = new THREE.Points(data.far, this.makePointsMaterial(1, [14, 44]));
+      this.widePoints = data.wide ? new THREE.Points(data.wide, this.makePointsMaterial(1)) : null;
       spinGroup.add(this.dustPoints, this.farPoints);
+      if (this.widePoints) spinGroup.add(this.widePoints);
       this.geometries.push(data.dust, data.far);
-      // 中性无色(uFlow=0)，但保留可见闪烁(uTwinkle=1)与自转；alpha(<=0.32)压制亮度，不超中央星系
+      if (data.wide) this.geometries.push(data.wide);
+      // 中性无色(uFlow=0)，但保留可见闪烁(uTwinkle=1)与自转；alpha 压制亮度,不超中央星系
       this.shared.uFlow.value = 0;
       this.shared.uTwinkle.value = 1;
+      /* v5.2 盘层(螺旋/星尘/宽域)共享衰减 12->32:宽域层 r<=20 的最远粒子(视深 ~28.7)
+         衰减到 ~0.06,形成软边界,不出现「圆盘切边」;远星壳用上面的独立 14->44 */
+      this.shared.uDepthFade.value.set(12, 32);
     }
 
     this.setTheme(this.dark);
@@ -316,6 +332,13 @@ export class GalaxyScene {
       threshold: [0, IO_PAUSE_RATIO, IO_WHEEL_RATIO, 1],
     });
     this.io.observe(mount);
+
+    /* RO:挂载点盒子变化即重新测量(首帧可能早于 CSS 应用,见字段注释) */
+    this.ro = new ResizeObserver(() => {
+      this.applySize();
+      this.needsRender = true;
+    });
+    this.ro.observe(mount);
 
     this.lastInteraction = performance.now();
     this.lastTime = performance.now();
@@ -345,6 +368,8 @@ export class GalaxyScene {
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.io?.disconnect();
     this.io = null;
+    this.ro?.disconnect();
+    this.ro = null;
     if (this.resizeTimer !== null) window.clearTimeout(this.resizeTimer);
     if (this.hudTimer !== null) window.clearTimeout(this.hudTimer);
     this.hud?.remove();
@@ -426,14 +451,21 @@ export class GalaxyScene {
 
     if (this.renderer) {
       const bg = dark ? DARK_GALAXY_PALETTE.bg : LIGHT_GALAXY_PALETTE.bg;
-      this.renderer.setClearColor(new THREE.Color(bg), this.preset === "hero" ? 1 : 0);
+      /* 两种 preset 均透明清屏:hero 让 fixed 的全屏星尘(ambient)透出,
+         形成「中央星系 + 全屏分散粒子」的叠加;底色由 body 的 paper 提供 */
+      this.renderer.setClearColor(new THREE.Color(bg), 0);
     }
     this.needsRender = true;
   }
 
   /* ---------------------------- 材质 ---------------------------- */
 
-  private makePointsMaterial(uOpacity: number): THREE.ShaderMaterial {
+  /**
+   * Points 材质。depthFade 传入时创建独立 uDepthFade uniform(不共享),
+   * 用于 ambient 远星壳「天空」层的缓衰减;缺省用共享 uniform(hero 全 layers /
+   * ambient 盘层)。
+   */
+  private makePointsMaterial(uOpacity: number, depthFade?: [number, number]): THREE.ShaderMaterial {
     const mat = new THREE.ShaderMaterial({
       vertexShader: galaxyPointsVertexShader,
       fragmentShader: galaxyPointsFragmentShader,
@@ -443,6 +475,9 @@ export class GalaxyScene {
         uScale: this.shared.uScale,
         uFlow: this.shared.uFlow,
         uTwinkle: this.shared.uTwinkle,
+        uDepthFade: depthFade
+          ? { value: new THREE.Vector2(depthFade[0], depthFade[1]) }
+          : this.shared.uDepthFade,
         uOpacity: { value: uOpacity },
         uArmColors: this.shared.uArmColors,
         uArmColorsB: this.shared.uArmColorsB,
@@ -611,11 +646,14 @@ export class GalaxyScene {
     if (this.degradeLevel === 0) {
       this.degradeLevel = 1;
       this.renderer?.setPixelRatio(1.25);
+      this.sizeW = 0; // 像素比变化需强制重建绘图缓冲(绕过 applySize 守卫)
+      this.sizeH = 0;
       this.applySize();
     } else {
       this.degradeLevel = 2;
       this.shared.uFlow.value = 0.3; // 关色彩流动
       if (this.dustPoints) this.dustPoints.visible = false; // 隐藏星尘层
+      if (this.widePoints) this.widePoints.visible = false; // 隐藏宽域层
     }
   }
 
@@ -625,6 +663,10 @@ export class GalaxyScene {
     if (!this.mount || !this.renderer || !this.camera) return;
     const w = this.mount.clientWidth || window.innerWidth;
     const h = this.mount.clientHeight || window.innerHeight;
+    /* 尺寸未变则跳过:RO 可能因布局抖动频繁触发,无谓重建绘图缓冲会掉帧 */
+    if (w === this.sizeW && h === this.sizeH) return;
+    this.sizeW = w;
+    this.sizeH = h;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / Math.max(1, h);
     this.camera.updateProjectionMatrix();

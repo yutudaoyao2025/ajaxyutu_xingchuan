@@ -1,8 +1,8 @@
 {
-  "name": "moji-blog",
+  "name": "xingchuan",
   "version": "0.1.0",
   "private": true,
-  "description": "墨记 —— 记录学习与成长历程的个人博客（Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX）",
+  "description": "星川 —— Ajax玉兔 记录学习与成长历程的个人博客（Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX）",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",

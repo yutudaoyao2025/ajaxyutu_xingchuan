@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================
-   墨蓝设计系统 · 设计令牌
+   星川设计系统 · 设计令牌
    ============================================================ */
 @theme {
   /* ---------- 字体 ---------- */
@@ -31,7 +31,6 @@
   /* ---------- 动效 ---------- */
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
-  --animate-spin-slow: spin 26s linear infinite;
   --animate-blink: blink 1.6s step-end infinite;
 
   @keyframes marquee {
@@ -106,7 +105,7 @@ body {
   border: 2px solid var(--color-paper);
 }
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #33487a;
+  background: #525252; /* v6.0:原 #33487a 是墨蓝时代残留,与科技黑×白冲突 */
 }
 
 /* MDX 行内代码 / 表头 / 提示框暗色（这些是硬编码亮色处） */
@@ -116,7 +115,7 @@ body {
   color: var(--color-ink);
 }
 [data-theme="dark"] .mdx-prose th {
-  background: #101a2e;
+  background: #171717; /* v6.0:原 #101a2e 偏蓝灰,与黑白体系不一致;亮主题侧 #f5f5f5 不动 */
 }
 [data-theme="dark"] .callout-note {
   border-color: rgba(77, 159, 255, 0.28);
@@ -152,9 +151,11 @@ body {
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* 选中态：品牌色为底、纸色为字——两主题各自反转（亮=黑底白字/暗=白底黑字），
+     均保持高对比。修复:v5.1 及以前 color 硬编码 #ffffff,暗主题 brand 变白后白底白字不可见 */
   ::selection {
     background-color: var(--color-brand);
-    color: #ffffff;
+    color: var(--color-paper);
   }
 
   :focus-visible {
@@ -268,6 +269,13 @@ body {
   /* 标准卡片 */
   .card {
     background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  /* 透明卡片（v6.0 关于页）：仅边框无底色，透出全屏星尘 */
+  .card-transparent {
+    background: transparent;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
   }
@@ -499,7 +507,9 @@ body {
     min-height: 100svh;
     overflow: hidden;
     isolation: isolate;
-    background: var(--color-paper);
+    /* 透明背景:fixed 的全屏星尘(ambient)从首屏透出,中央星系与分散粒子叠加;
+       底色由 body 的 --color-paper 提供(v5.1:此前为不透明 paper,会盖住星尘) */
+    background: transparent;
     color: var(--color-ink);
   }
 
@@ -697,19 +707,10 @@ body {
     gap: 0.3rem;
     color: var(--color-muted);
   }
-  /* 底部渐变：3D 场景淡出到内容区底色（跟随主题） */
-  .home-hero-fadeout {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 9rem;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to bottom, transparent 0%, var(--color-paper) 100%);
-  }
+  /* 底部渐变已移除(v5.1):hero 画布透明 + 全屏星尘贯穿,
+     不透明渐变会在首屏底部切断粒子场,与内容区断层 */
 
-  /* ---------- 墨宇星系：场景挂载点 / 内页静默星尘 ---------- */
+  /* ---------- 星川星系：场景挂载点 / 内页静默星尘 ---------- */
   .galaxy-mount {
     position: absolute;
     inset: 0;
@@ -721,7 +722,7 @@ body {
     pointer-events: none;
   }
 
-  /* ---------- 墨宇星系：沉浸模式（html.galaxy-immersive，§3.3） ---------- */
+  /* ---------- 星川星系：沉浸模式（html.galaxy-immersive，§3.3） ---------- */
   /* 退场过渡（进入/退出都生效；framer-motion 的内联 opacity 用 !important 覆盖） */
   header,
   footer,
@@ -801,38 +802,9 @@ body {
       border-color 0.2s ease,
       color 0.2s ease;
   }
+  /* HUD 退出按钮悬停 */
   .galaxy-hud-exit:hover {
     border-color: var(--color-brand);
     color: var(--color-brand);
-  }
-
-  /* ---------- CSS 3D 技能立方体 ---------- */
-  .cube-scene {
-    width: 160px;
-    height: 160px;
-    perspective: 900px;
-  }
-  .cube {
-    position: relative;
-    width: 160px;
-    height: 160px;
-    transform-style: preserve-3d;
-  }
-  .cube:hover {
-    animation-play-state: paused;
-  }
-  .cube-face {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(0, 101, 185, 0.82), rgba(32, 68, 171, 0.82));
-    color: #ffffff;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
   }
 }

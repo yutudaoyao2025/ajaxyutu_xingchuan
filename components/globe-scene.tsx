@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useTheme } from "@/components/theme-provider";
 
 /**
- * 墨记 · 首屏 3D 场景（科技黑 × 白，three.js 命令式）
+ * 星川 · 首屏 3D 场景（科技黑 × 白，three.js 命令式）
  *
  * 为什么用命令式而非 react-three-fiber：
  * - R3F 在 Next 16 + React 19 下构建能过、Console 无错，但运行时场景静默不渲染；

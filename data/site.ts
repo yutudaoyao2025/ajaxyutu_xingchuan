@@ -7,9 +7,10 @@ export const site = {
   name: "Ajax玉兔",
   /** 站名（英文标识，用于等宽字体展示） */
   nameEn: "AJAX",
-  slogan: "记录学习与成长",
+  /** 空间名：银河(星) × 水利之根(川)，对外署名「Ajax玉兔 · 星川」，域名 ajaxyutu.com */
+  space: "星川",
   description:
-    "易锦浩的个人博客。就读于江西水利电力大学计算机科学与技术专业，IB 信息协同实验室负责人，这里记录学习笔记、工程实践与前端性能优化的思考。",
+    "易锦浩的个人博客。就读于江西水利电力大学计算机科学与技术专业，智慧水利江西省重点实验室 · IB 信息协同实验室负责人，全栈方向（Java 后端）。这里记录学习笔记、工程实践与性能优化的思考。",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   author: "易锦浩",
   keywords: [

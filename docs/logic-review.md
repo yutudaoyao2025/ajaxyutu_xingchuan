@@ -90,3 +90,59 @@
 | 项目页 | 通过 | 通过 | 无 |
 | 关于页 | 通过 | 通过 | 无 |
 | 内容管线 | 通过（有优化项，见代码审查 F-01） | 通过 | 无 |
+
+---
+
+## v6.0 逻辑审查记录（2026-10-17）
+
+> 范围：改名数据一致性、主题状态机、文章/项目/关于三处数据与用户口述事实核对
+> 方式：数据流走查 + 用户口述交叉验证 + 边界场景推演
+
+### 1. 主题状态机（重点）
+
+| 场景 | 推演结果 |
+| --- | --- |
+| 新用户（无存储、系统亮） | 内联脚本 → light；isomorphicLayoutEffect 校正 state → light；应用 effect 首次跳过 → 无双闪 ✓ |
+| 老用户（存储 light） | 同上，首帧即 light，无「暗→亮」跳变 ✓ |
+| 老用户（存储 dark、系统亮） | 存储优先 → dark ✓（不与系统联动，符合「用户手动指定不跟随」语义） |
+| toggle | 先写 localStorage 再 setState → 应用 effect 二次运行写 attribute → 即时切换 ✓ |
+| 系统偏好变化（无存储） | change 监听 → setTheme 跟随 ✓ |
+| 隐私模式（localStorage 抛错） | getStoredTheme 容错返回 null → 按系统偏好；toggle 写入失败静默 → 当前会话生效 ✓ |
+| StrictMode 双跑 | 应用 effect 首次跳过（ref 守卫），初始化幂等（纯读），无偏好篡改 ✓ |
+| SSR | 初始 dark 与 SSR 一致；isomorphicLayoutEffect 在服务端降级为 useEffect，无 hydration mismatch ✓ |
+
+### 2. 事实一致性核对（用户口述 vs 数据）
+
+| 事实 | 数据落地 | 结论 |
+| --- | --- | --- |
+| 2025 年 9 月入学江西水利电力大学 | timeline[0]「2025.09 入学…数据科学与大数据技术专业」；profile.role「大二在读」；quickFacts「大二（2025 级）」 | ✓（修正了旧数据「2024.09 入学南昌理工学院」） |
+| 2025 年 10 月加入智慧水利江西省重点实验室 · IB 信息协同实验室 | timeline[1]「2025.10…进入智慧水利江西省重点实验室」 | ✓（修正了旧数据「2025.03 加入」） |
+| 大二转入计算机科学与技术、转全栈、任 25 级负责人 | timeline[2]「2026.09 转入计科，转向全栈…25 级负责人」 | ✓ |
+| 现状：AI 数据分析项目 / 维护博客 / 背八股 | nowList 三条 | ✓ |
+| 方向是全栈不是前端工程化 | about PageHeader stats「全栈开发」；profile.focus 改全栈栈 | ✓（修正旧值「前端工程化」） |
+| 易迅 APP 2026.9.5–10.9，源码 address-book | projects[0] period + summary | ✓ |
+| CampusNote 2026.9.5–10.15，源码 D:/uniapp/CampusNote | projects[2] period + summary | ✓ |
+| 博客 2026.9.30–至今（维护中） | projects[1] period「2026.09.30 — 至今（维护中）」 | ✓ |
+| 5 篇文章日期（8.15/8.20/8.25/9.22/10.10） | frontmatter date 逐篇核对；列表按日期倒序 | ✓ |
+
+### 3. 文章内容管线
+
+- `getFeaturedPosts(3)`：3 篇 featured（js-to-ts-why / n-queens-dfs / waterfall-image-size）→ 首页精选正好 3 篇，无补位逻辑介入 ✓
+- 标签聚合：5 篇共 13 个去重标签，`getAllTags` 按频次倒序驱动筛选 UI ✓
+- 阅读时长：中文 350 字/分钟估算，文章均在 4–5 分钟档，符合实际 ✓
+- 文章间引用：「下一篇」指向 js-to-ts-fast（实际存在）✓
+
+### 4. 边界场景
+
+- 项目页「进行中」统计：期间含「维护中」也计入（否则博客维护中却显示 0）✓ 已修复
+- 删除旧文章后旧 slug：generateStaticParams 不再产出，访问 /blog/nextjs16-notes → 404 ✓（已验证）
+- sitemap：随新文章自动更新 ✓（构建产物验证）
+
+### 5. 结论
+
+| 模块 | 逻辑审查 | 遗留 |
+| --- | --- | --- |
+| 主题状态机 | 通过（8 场景全推演） | 无 |
+| 改名链路 | 通过（title/OG/footer/package/lock 五处一致） | 无 |
+| 文章管线 | 通过 | 无 |
+| 项目/关于数据 | 通过（与用户口述逐条核对） | 占位社交链接待用户提供 |

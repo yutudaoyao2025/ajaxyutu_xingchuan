@@ -46,7 +46,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-[11px] text-muted">{project.period}</span>
           {project.featured && (
-            <span className="rounded-md border border-[#2563eb]/40 bg-[#2563eb]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#2563eb]">
+            <span className="rounded-md border border-pop/40 bg-pop/10 px-2 py-0.5 font-mono text-[10px] font-medium text-pop">
               FEATURED
             </span>
           )}

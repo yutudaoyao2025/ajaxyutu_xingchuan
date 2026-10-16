@@ -3,8 +3,7 @@ import { Mail, Video } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
-import { SkillBars } from "@/components/skill-bars";
-import { SkillsCube } from "@/components/skills-cube";
+import { SkillCards } from "@/components/skill-cards";
 import { Timeline } from "@/components/timeline";
 import { CtaBand } from "@/components/cta-band";
 import { ButtonLink } from "@/components/ui/button";
@@ -35,7 +34,7 @@ export default function AboutPage() {
           title="关于我"
           description={profile.intro}
           stats={[
-            { label: "方向", value: "前端工程化" },
+            { label: "方向", value: "全栈开发" },
             { label: "状态", value: profile.status.label },
             { label: "坐标", value: profile.location },
           ]}
@@ -81,9 +80,9 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* 侧栏：档案卡片 + 3D 立方体 */}
+          {/* 侧栏：档案卡片（透明，透出星尘） */}
           <aside className="flex flex-col gap-6">
-            <div className="card p-6">
+            <div className="card-transparent p-6">
               <div className="flex flex-col items-center gap-3 text-center">
                 <img
                   src="/avatar.jpg"
@@ -130,27 +129,22 @@ export default function AboutPage() {
                 })}
               </div>
             </div>
-
-            <div className="card flex flex-col items-center gap-6 p-6">
-              <p className="mono-label self-start text-muted">技术栈 / STACK</p>
-              <SkillsCube />
-            </div>
           </aside>
         </div>
       </section>
 
-      {/* 技能熟练度 */}
+      {/* 技术栈（无熟练度，透明卡片分组陈列） */}
       <section className="mx-auto max-w-6xl px-6 pb-16 md:pb-24">
         <Reveal>
           <SectionHeading
             index="03"
-            label="SKILLS"
-            title="技能与熟练度"
-            description="诚实标注熟练度——会用什么、学到了什么程度，一目了然。百分比是自评，只对自己负责。"
+            label="STACK"
+            title="技术栈"
+            description="按方向分组，陈列正在使用与学习的栈。诚实标注熟练度没有意义——会用、用深，作品里见。"
           />
         </Reveal>
         <div className="mt-10">
-          <SkillBars groups={skillGroups} />
+          <SkillCards groups={skillGroups} />
         </div>
       </section>
 

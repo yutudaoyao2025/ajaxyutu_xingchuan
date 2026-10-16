@@ -29,7 +29,7 @@ const notoSerifSC = Noto_Serif_SC({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · ${site.slogan}`,
+    default: `${site.name} · ${site.space}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -41,12 +41,12 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: site.url,
     siteName: site.name,
-    title: `${site.name} · ${site.slogan}`,
+    title: `${site.name} · ${site.space}`,
     description: site.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} · ${site.slogan}`,
+    title: `${site.name} · ${site.space}`,
     description: site.description,
   },
   robots: {

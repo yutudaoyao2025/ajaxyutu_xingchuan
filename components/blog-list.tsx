@@ -101,7 +101,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-[#2563eb]/40 hover:text-[#2563eb]"
+                className="rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-pop/40 hover:text-pop"
               >
                 #{tag}
               </button>
@@ -142,7 +142,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
                           "rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-colors",
                           active
                             ? "border-[#2563eb] bg-[#2563eb] text-white"
-                            : "border-line bg-transparent text-muted hover:border-[#2563eb]/40 hover:text-[#2563eb]",
+                            : "border-line bg-transparent text-muted hover:border-pop/40 hover:text-pop",
                         )}
                       >
                         #{tag}

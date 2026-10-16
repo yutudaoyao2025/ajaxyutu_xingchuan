@@ -6,7 +6,7 @@ import { useReducedMotion } from "framer-motion";
 import GlobeFallback from "@/components/globe-fallback";
 
 /**
- * 墨宇星系首屏挂载壳(复用 v1 globe-scene-wrapper 的挂载壳模式):
+ * 星川星系首屏挂载壳(复用 v1 globe-scene-wrapper 的挂载壳模式):
  * - next/dynamic + ssr:false:WebGL Canvas 不进 SSR 产物,首屏 HTML 先出、3D 后到;
  * - WebGL 可用性检测:不支持 WebGL 的环境回退到静态 SVG 兜底,避免首屏空白;
  * - useReducedMotion:尊重「减弱动效」偏好时同样走静态兜底(§6.1 海报帧降级);

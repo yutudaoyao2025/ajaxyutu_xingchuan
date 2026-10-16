@@ -9,7 +9,7 @@ import {
 } from "@/lib/galaxy/scene";
 
 /**
- * 墨宇 · 知识星系 —— three.js 命令式场景的 React 挂载层。
+ * 星川 · 知识星系 —— three.js 命令式场景的 React 挂载层。
  *
  * - 框架无关的 GalaxyScene 在 useEffect 内创建 / dispose,React 只负责生命周期;
  * - 主题由 useTheme 驱动,变化时调 scene.setTheme(uniform + blending 切换,零重建);

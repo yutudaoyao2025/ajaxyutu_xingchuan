@@ -72,3 +72,53 @@
 ## 6. 测试结论
 
 Mock 数据阶段的前端验收**通过**。后续每轮功能迭代需重跑：构建 → 路由状态码 → 对应页面内容断言 → 多端截图，四步缺一不可。
+
+---
+
+## v6.0 测试记录（2026-10-17）
+
+> 范围：星川改名、主题 bug 修复、5 篇新文章、项目/关于页数据重构
+> 方式：typecheck → 生产构建 → 生产服务路由验证 → playwright 双主题截图（dev + prod 双环境）
+
+### 1. 构建与类型
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-60 typecheck（tsc strict） | 通过（0 错误，删除死字段后复跑） |
+| TC-61 生产构建（next build --turbopack） | 通过（14 页全静态，5 篇文章 SSG 预渲染，47s） |
+| TC-62 构建环境坑 | `.next` 被 dev 服务锁定 + trace-build 超 50 文件触发沙箱 safe-delete → 停 dev、移走 .next 后构建通过（同 BUG-003 类环境问题） |
+
+### 2. 生产路由（localhost:3100）
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-63 核心路由 | / /blog /projects /about 全部 200 |
+| TC-64 文章路由 | 5 篇新文章全部 200（js-to-ts-why / js-to-ts-fast / n-queens-dfs / hashmap-business / waterfall-image-size） |
+| TC-65 旧文章 slug | /blog/nextjs16-notes 等已删文章 → 404（符合预期） |
+| TC-66 SEO | /sitemap.xml /robots.txt 200；首页 `<title>` = 「Ajax玉兔 · 星川」 |
+| TC-67 页面错误 | 双主题 6 页面 0 pageerror |
+
+### 3. 主题 bug 修复验证（本轮重点）
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-70 暗主题选中态 | 划选文字 → 白底黑字清晰可读（修复前白底白字完全不可见） |
+| TC-71 亮主题选中态 | 黑底白字清晰可读（保持原正确行为） |
+| TC-72 亮主题用户首帧 | localStorage 预置 light → data-theme 首帧即 light，无「暗→亮」双闪 |
+| TC-73 偏好持久化 | toggle 后 localStorage 正确写入；刷新后主题保持 |
+| TC-74 标签 hover 对比度 | 硬编码 #2563eb → pop token，暗主题 3.5:1 → 8.3:1 |
+| TC-75 MDX 渲染 | 新文章 Callout（tip）2 处/篇、代码块高亮 + 复制按钮均正常（DOM 级验证） |
+
+### 4. 双主题截图（生产环境）
+
+| 截图 | 内容 |
+| --- | --- |
+| shot-prod-dark-home / shot-prod-light-home | 星川·知识星系：暗=夜幕星点（彩色旋臂）/ 亮=纸上墨点（墨色旋臂），全屏粒子两主题均在 |
+| shot-prod-dark-blog / shot-prod-light-blog | 新文章列表（5 篇/13 标签）、选中态演示 |
+| shot-prod-dark-about / shot-prod-light-about | 透明档案卡 + 透明技术栈卡 + 修正后时间线 |
+
+（dev 环境另有 11 张过程截图：四页双主题、移动端 390×844、文章详情、技能/时间线分区，均存档于工作区）
+
+### 5. 结论
+
+v6.0 五项任务全部通过验收。遗留事项（不阻塞发布）：①用户头像待提供（当前 public/avatar.jpg 为占位图）②GitHub/Bilibili 真实链接待提供（当前为占位）。

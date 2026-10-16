@@ -1,5 +1,5 @@
 /**
- * 墨宇 · 知识星系 —— BufferGeometry 生成（设计文档 §2.2 / §2.3 / §5.2 / §5.6）
+ * 星川 · 知识星系 —— BufferGeometry 生成（设计文档 §2.2 / §2.3 / §5.2 / §5.6）
  *
  * - 旋臂：对数螺旋 r(theta) = 0.50 * e^(0.22*theta) * 2.8,theta ∈ [0.5, 4.2]
  * - 属性表(§5.2):position / aArm(0-3 臂,4 尘,5 远星,6 核) / aT / aPhase /
@@ -242,16 +242,30 @@ function buildDustGeometry(options: DustOptions): THREE.BufferGeometry {
   return attrsToGeometry(attrs, count);
 }
 
-function buildFarGeometry(
-  count: number,
-  alphaRange: [number, number],
-  sizeRange: [number, number],
-): THREE.BufferGeometry {
+/**
+ * 远星球壳(§2.3)。选项化:
+ * - rMax:壳层半径上限,hero 用 16;ambient 传 22,让壳层粒子够到画面上方与四角
+ *   (盘状几何在俯视相机下投影不到上边缘,上方只能靠球壳);
+ * - yMin:y/r 采样下限,hero -1 全球均匀;ambient 传 -0.35 偏向上半球,
+ *   因为下半球方向与薄盘粒子重叠、浪费。
+ */
+type FarOptions = {
+  count: number;
+  /** aAlpha 区间 */
+  alphaRange: [number, number];
+  /** 目标 CSS 像素区间 */
+  sizeRange: [number, number];
+  rMax?: number;
+  yMin?: number;
+};
+
+function buildFarGeometry(options: FarOptions): THREE.BufferGeometry {
+  const { count, alphaRange, sizeRange, rMax = FAR_R_MAX, yMin = -1 } = options;
   const attrs = makeAttrs(count);
   for (let i = 0; i < count; i++) {
-    // 球壳 r ∈ [9, 16] 均匀随机方向
-    const r = lerp(FAR_R_MIN, FAR_R_MAX, Math.random());
-    const cosPhi = Math.random() * 2 - 1;
+    // 球壳 r ∈ [9, rMax] 均匀随机方向(cosPhi 从 yMin 采样,偏向上半球)
+    const r = lerp(FAR_R_MIN, rMax, Math.random());
+    const cosPhi = yMin + Math.random() * (1 - yMin);
     const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
     const theta = Math.random() * Math.PI * 2;
     attrs.position[i * 3] = r * sinPhi * Math.cos(theta);
@@ -261,6 +275,40 @@ function buildFarGeometry(
     attrs.aT[i] = 0;
     attrs.aPhase[i] = Math.random() * Math.PI * 2;
     attrs.aSpeed[i] = 0.4 + Math.random() * 1.4; // 独立慢闪烁
+    attrs.aSize[i] = lerp(sizeRange[0], sizeRange[1], Math.random()) * SIZE_FACTOR;
+    attrs.aAlpha[i] = lerp(alphaRange[0], alphaRange[1], Math.random());
+  }
+  return attrsToGeometry(attrs, count);
+}
+
+/**
+ * 宽域星尘层(§7 补强,v5.2):大半径薄盘 r ∈ [2.5, 20] 对数均匀分布。
+ * 星尘层(dust)半径只到 4.6,集中在视口中部;远星壳(far)只有 ~9% 在视锥内,
+ * 两者叠加仍导致屏幕边缘稀疏。宽域层把粒子场延伸到边缘,形成「全屏分散」的观感。
+ * R_MAX 20 + depthFade 12->30:让 r≈18 的边角粒子(视深 ~21)仍有 ~0.6 衰减系数。
+ */
+function buildWideGeometry(options: {
+  count: number;
+  alphaRange: [number, number];
+  sizeRange: [number, number];
+}): THREE.BufferGeometry {
+  const { count, alphaRange, sizeRange } = options;
+  const attrs = makeAttrs(count);
+  const WIDE_R_MIN = 2.5;
+  const WIDE_R_MAX = 20;
+  for (let i = 0; i < count; i++) {
+    const u = Math.random();
+    const r = Math.exp(lerp(Math.log(WIDE_R_MIN), Math.log(WIDE_R_MAX), u));
+    const ang = Math.random() * Math.PI * 2;
+    const t = clamp((r - WIDE_R_MIN) / (WIDE_R_MAX - WIDE_R_MIN), 0, 1);
+    const sigmaY = lerp(0.16, 0.4, t); // 与 dust 同量级的薄盘
+    attrs.position[i * 3] = Math.cos(ang) * r;
+    attrs.position[i * 3 + 1] = gauss() * sigmaY;
+    attrs.position[i * 3 + 2] = Math.sin(ang) * r;
+    attrs.aArm[i] = 4; // 星尘标记 -> 取 uDustColor 中性色
+    attrs.aT[i] = t;
+    attrs.aPhase[i] = Math.random() * Math.PI * 2;
+    attrs.aSpeed[i] = 0.4 + Math.random() * 1.4;
     attrs.aSize[i] = lerp(sizeRange[0], sizeRange[1], Math.random()) * SIZE_FACTOR;
     attrs.aAlpha[i] = lerp(alphaRange[0], alphaRange[1], Math.random());
   }
@@ -368,6 +416,8 @@ export type AmbientGalaxyData = {
   spiral: THREE.BufferGeometry | null;
   dust: THREE.BufferGeometry;
   far: THREE.BufferGeometry;
+  /** 宽域星尘:大半径圆盘,把粒子场铺到屏幕边缘(v5.2 强化:R_MAX 20 + depthFade 30) */
+  wide: THREE.BufferGeometry | null;
 };
 
 /** 首屏完整星系(§5.6 三档) */
@@ -386,7 +436,7 @@ export function buildHeroGalaxy(tier: GalaxyTier): HeroGalaxyData {
       sizeRange: [0.8, 1.5],
       arm: 4,
     }),
-    far: buildFarGeometry(counts.far, [0.35, 0.7], [0.7, 1.3]),
+    far: buildFarGeometry({ count: counts.far, alphaRange: [0.35, 0.7], sizeRange: [0.7, 1.3] }),
     core: buildCoreGeometry(counts.core),
     links: buildLinkGeometry(armParticles, counts.links),
   };
@@ -403,21 +453,46 @@ export function buildAmbientGalaxy(level: "L1" | "L2", mobile: boolean): Ambient
       ),
       dust: buildDustGeometry({
         count: round(1500),
-        alphaRange: [0.06, 0.3], // 合计 <= 0.32
-        sizeRange: [0.7, 1.5],
+        alphaRange: [0.1, 0.4], // v5.1 提亮:用户反馈要"看得见"的全屏粒子,仍低于中央星系
+        sizeRange: [1.1, 2.2], // v5.2 加大点径:0.7-1.5px 在 1440 宽屏上几乎不可见
         arm: 4,
       }),
-      far: buildFarGeometry(round(700), [0.1, 0.34], [0.6, 1.2]),
+      // 远星壳:v5.2 加量到 2600 + rMax 22 + 偏向上半球 —— 薄盘够不到画面上方,
+      // 顶部/四角靠壳层;壳层在 scene.ts 用独立 depthFade(14->44)不被压暗
+      far: buildFarGeometry({
+        count: round(2600),
+        alphaRange: [0.2, 0.45],
+        sizeRange: [1.0, 2.0],
+        rMax: 22,
+        yMin: -0.35,
+      }),
+      // 宽域层:r ∈ [2.5, 20] 对数均匀,配合 depthFade 12->30,铺满视口边缘与四角
+      wide: buildWideGeometry({
+        count: round(1500),
+        alphaRange: [0.3, 0.55], // v5.2:0.5px 点径下 0.9 alpha 也看不见,点径上来后回调亮度
+        sizeRange: [1.4, 2.8],
+      }),
     };
   }
   return {
     spiral: null,
     dust: buildDustGeometry({
       count: round(850),
-      alphaRange: [0.04, 0.2], // 合计 <= 0.20
-      sizeRange: [0.7, 1.5],
+      alphaRange: [0.07, 0.3], // 合计 <= 0.30
+      sizeRange: [0.9, 1.8],
       arm: 4,
     }),
-    far: buildFarGeometry(round(420), [0.06, 0.22], [0.6, 1.2]),
+    far: buildFarGeometry({
+      count: round(1500),
+      alphaRange: [0.12, 0.3],
+      sizeRange: [0.9, 1.8],
+      rMax: 22,
+      yMin: -0.35,
+    }),
+    wide: buildWideGeometry({
+      count: round(800),
+      alphaRange: [0.16, 0.3],
+      sizeRange: [1.1, 2.2],
+    }),
   };
 }

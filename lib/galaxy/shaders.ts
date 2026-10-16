@@ -1,5 +1,5 @@
 /**
- * 墨宇 · 知识星系 —— GLSL 着色器（设计文档 §5.3）
+ * 星川 · 知识星系 —— GLSL 着色器（设计文档 §5.3）
  *
  * 约定：
  * - 不使用 three 内置 color attribute / vertexColors，全部走自定义 attribute，
@@ -19,6 +19,7 @@ attribute float aArm, aT, aPhase, aSpeed, aSize, aAlpha;
 uniform float uTime, uSpin, uScale;
 uniform float uFlow;
 uniform float uTwinkle;
+uniform vec2 uDepthFade; // 深度衰减起止(hero 9->17;ambient 12->30,让全屏场更远也可见)
 uniform vec3 uArmColors[4], uArmColorsB[4], uCoreColor, uDustColor, uFarColor;
 varying vec3 vColor;
 varying float vAlpha;
@@ -46,8 +47,8 @@ void main() {
   gl_PointSize = clamp(aSize * uScale / dist, 0.5, 12.0);
   gl_PointSize *= 0.78 + 0.4 * tw;
 
-  // 5) 透明度:闪烁 x 深度衰减(9->17 淡出,替代 Fog)
-  float depthFade = 1.0 - smoothstep(9.0, 17.0, dist);
+  // 5) 透明度:闪烁 x 深度衰减(uDepthFade 起止,替代 Fog)
+  float depthFade = 1.0 - smoothstep(uDepthFade.x, uDepthFade.y, dist);
   vAlpha = aAlpha * (0.55 + 0.45 * tw) * depthFade;
   gl_Position = projectionMatrix * mv;
 }

@@ -86,7 +86,7 @@ export function SiteFooter() {
         {/* 底栏 */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
           <p className="font-mono text-xs text-muted">
-            © {year} {profile.name} · {site.name} · 使用 Next.js 16 构建
+            © {year} {profile.name} · {site.name} · {site.space} · 使用 Next.js 16 构建
           </p>
           <a
             href="#main"

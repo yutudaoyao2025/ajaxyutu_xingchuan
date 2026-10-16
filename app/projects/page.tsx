@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  const ongoing = projects.filter((project) => project.period.includes("进行中")).length;
+  // 「进行中」统计:期间文案含「进行中」或「维护中」均视为活跃项目
+  const ongoing = projects.filter(
+    (project) => project.period.includes("进行中") || project.period.includes("维护中"),
+  ).length;
 
   return (
     <>

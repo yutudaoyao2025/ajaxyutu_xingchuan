@@ -41,7 +41,7 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 
 export function StatsStrip() {
   return (
-    <section className="border-b border-line bg-surface" aria-label="站点数据">
+    <section className="border-b border-line" aria-label="站点数据">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-6 md:grid-cols-4">
         {stats.map((item, index) => (
           <div
