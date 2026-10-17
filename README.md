@@ -53,7 +53,8 @@ xingchuan/
 │   │   ├── projects/page.tsx   # 项目展示
 │   │   └── about/page.tsx      # 关于我
 │   ├── globals.css             # 设计系统（@theme 令牌 + 组件类 + MDX 排版）
-│   ├── icon.svg                # 站点图标
+│   ├── icon.png                # 站点图标（favicon，256×256）
+│   ├── apple-icon.png          # Apple 主屏图标（180×180）
 │   └── sitemap.ts / robots.ts  # SEO（sitemap 含双语全部 URL）
 ├── proxy.ts                    # 语言协商（cookie > Accept-Language > 默认 zh）
 ├── components/
