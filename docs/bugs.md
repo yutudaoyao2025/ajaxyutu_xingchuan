@@ -128,3 +128,23 @@
 - **原因**：Node 的 `fetch`（undici）**不读取 HTTP_PROXY 环境变量**，而本机外网需经代理（curl 走代理实测 200，Node 直连当时超时）
 - **处置**：网络恢复后重启 dev 即可（模块解析失败在 dev 内是粘性的，必须重启进程）；不影响构建产物（构建期已把字体内联）
 - **状态**：已规避（记录排查路径，避免下次误判为代码 bug）
+
+## BUG-014 环境变量缺协议头导致 Vercel 首次部署构建失败
+
+- **发现时间**：2026-10-17（首次 Vercel 部署，用户提供构建日志）
+- **严重度**：高（阻断部署，整站预渲染失败）
+- **现象**：Vercel 构建在「Generating static pages」阶段中断，`/zh/about` 预渲染报错：
+  ```
+  TypeError: Invalid URL
+      at generateMetadata (app/[locale]/layout.tsx:49:19)
+    > 49 |     metadataBase: new URL(site.url),
+       |                   ^
+    code: 'ERR_INVALID_URL', input: 'ajaxyutu-xingchuan.vercel.app'
+  ```
+  随后 `Next.js build worker exited with code: 1`，部署失败
+- **根因**：Vercel 上填 `NEXT_PUBLIC_SITE_URL` 时漏写协议头，只填了裸域名。`new URL()` 要求绝对 URL（必须含协议），裸域名直接抛 ERR_INVALID_URL；而该函数在 `generateMetadata` 中调用，**预渲染每个页面都会执行**，所以第一个静态页就炸掉，全站失败
+- **加剧因素**：原代码 `url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"` 虽有兜底，但 `??` 只能挡 `undefined`，**挡不住"填了但填错"**——环境变量有值（非 undefined），兜底根本不生效，错误直接冒到构建期
+- **修复**：新增 `resolveSiteUrl()` 做三层兜底——① 空值回落localhost ② 缺协议自动补（localhost/127.0.0.1 补 http，其余补 https）③ 补完仍非法则回落 localhost 并 `console.warn` 提示，**宁可 SEO 指向 localhost，也绝不让构建崩**
+- **验证**：14 组边界输入实测全部正确——缺协议自动补 https、localhost:3000→http、非法字符/空/纯空白→回落 localhost、全程不抛异常；`tsc --noEmit` exit 0；生产构建 24 页全 SSG
+- **预防**：环境变量填写规范必须写明**带`https://`**（已同步进 `docs/domain-guide.md` 与 `docs/AGENT-GUIDE.md`）
+- **状态**：已修复

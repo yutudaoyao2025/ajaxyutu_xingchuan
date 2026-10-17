@@ -114,6 +114,11 @@ Vercel 项目 → Settings → Environment Variables
 NEXT_PUBLIC_SITE_URL  改为  https://ajaxyutu.com
 ```
 
+> ⚠️ **值必须带 `https://`**。只填 `ajaxyutu.com` 会让构建直接失败——
+> `metadataBase: new URL(site.url)` 抛 `ERR_INVALID_URL`，
+> 而它在预渲染每个页面时都会执行，所以第一个静态页就崩、整站部署不了。
+> 真实案例见 `docs/bugs.md` BUG-014。
+
 **然后必须 Redeploy！** 环境变量改动不会自动生效：
 
 ```

@@ -191,9 +191,13 @@ git cat-file -t v6.3.0   # 输出 "tag" =附注（好）；"commit" = 轻量（�
 
 ### 必须配置的环境变量
 
-| 变量 | 值 | 缺失后果 |
+| 变量 | 值 | 缺失/填错后果 |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://ajaxyutu.com`（或临时 vercel.app 地址） | canonical / hreflang / sitemap **全部指向 localhost**，SEO 失效 |
+| `NEXT_PUBLIC_SITE_URL` | **`https://ajaxyutu.com`**（**必须带 `https://`**） | 缺失 → SEO 指向 localhost；**漏协议头 → 构建直接失败** |
+
+> ⚠️ **填`NEXT_PUBLIC_SITE_URL` 必须带 `https://`**，否则 `new URL()` 抛 `ERR_INVALID_URL`，
+> `generateMetadata` 在预渲染每个页面时都会执行 → **第一个静态页就失败 → 整站部署失败**。
+> 详见 `docs/bugs.md` BUG-014。（代码已加容错，但请仍按规范填写）
 
 ### 已知问题
 
