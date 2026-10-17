@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import { formatDateShort } from "@/lib/utils";
+import { warmRoute } from "@/lib/route-warm";
 
 /* 文章封面渐变色板（科技黑 × 白灰阶，由 slug 稳定散列选取） */
 const coverGradients = [
@@ -31,11 +32,18 @@ export function PostCard({
 }) {
   const href = `/blog/${post.slug}`;
 
+  /* 开发态意图预热：鼠标悬停或键盘聚焦即提前编译该路由（仅 dev 生效，见 lib/route-warm） */
+  const prefetchOnIntent = {
+    onMouseEnter: () => warmRoute(href),
+    onFocus: () => warmRoute(href),
+  };
+
   if (variant === "compact") {
     return (
       <article className="group">
         <Link
           href={href}
+          {...prefetchOnIntent}
           className="flex flex-col gap-4 border-b border-line py-7 transition-colors md:flex-row md:items-center md:gap-10"
         >
           {/* 左：日期与时长 */}
@@ -80,7 +88,7 @@ export function PostCard({
 
   return (
     <article className="card group h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.25)]">
-      <Link href={href} className="flex h-full flex-col">
+      <Link href={href} {...prefetchOnIntent} className="flex h-full flex-col">
         {/* 渐变封面 */}
         <div
           className="relative h-36 shrink-0 overflow-hidden"

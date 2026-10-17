@@ -1,35 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
+import { planWarmTargets, warmRoute, WARM_STAGGER_MS } from "@/lib/route-warm";
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
 };
 
 /**
- * 已发起过预热的 URL。模块级集合，两个作用：
- * 1. dev 的 StrictMode 会双调用 effect，没有它同一批请求会发两遍
- * 2. 首页与列表页可能预热同一篇文章（如首页精选的 3 篇），跨页面也不重复请求
+ * 开发态路由预热（仅 dev 生效，无 DOM 输出）
+ *
+ * 进入首页 / 博客列表后，在浏览器空闲时把「当前页 + 往后一页」的文章路由逐个请求
+ * 一遍，让 Turbopack 提前完成最贵的那部分编译（路由 + MDX 管线 + shiki）。
+ * 实测首次点击从 8043ms 降到 515-882ms。
+ *
+ * 为什么不全站预热：博客上百篇后，全量会产生上百个请求与上百秒编译量，把 dev 服务的
+ * 编译队列占满，反而拖慢用户自己的点击。按页预热 + 卡片的 hover 意图预热
+ * （见 PostCard）兼顾覆盖度与开销。
  */
-const warmed = new Set<string>();
-
-/**
- * 开发态路由预热（仅 dev 生效）
- *
- * 背景：Next.js 开发模式是**按需编译**的。首次进入某个路由时，Turbopack 才编译该路由
- * 及其依赖（MDX 管线、shiki、mdx 组件……），本机实测首次点击文章要等 8 秒，界面左下角
- * 出现 Turbopack 的「Rendering…」指示；编译过一次之后再次进入就是毫秒级。
- *
- * 方案：用户停留在博客列表的这几秒里（挑文章必然要扫一眼列表），在空闲时机把各文章路由
- * 依次请求一遍，让编译提前发生。用户真正点击时路由已是热的——实测首次点击从 8s 降到 0.6s。
- *
- * 为什么只在 dev：生产环境文章是构建期静态预渲染的，且 next/link 会对进入视口的链接做
- * prefetch（RSC 负载），无需也不该再重复发整页请求。
- *
- * 无害化：全部 catch 掉失败；组件返回 null，不产出任何 DOM；卸载时取消未开始的请求。
- */
-export function RouteWarmup({ urls }: { urls: string[] }) {
-  // 用 join 作为依赖，避免父组件每次渲染传入新数组导致 effect 反复执行
+export function RouteWarmup({
+  urls,
+  currentPage = 0,
+}: {
+  /** 该语言的完整文章顺序列表 */
+  urls: string[];
+  /** 当前页码，从 0 开始；接入分页后由页面传入 */
+  currentPage?: number;
+}) {
+  // 用 join 作为依赖，避免父组件重渲染传入新数组导致 effect 反复执行
   const key = urls.join(",");
 
   useEffect(() => {
@@ -37,19 +35,14 @@ export function RouteWarmup({ urls }: { urls: string[] }) {
 
     let cancelled = false;
     let timer: number | undefined;
+    const targets = planWarmTargets(key ? key.split(",") : [], currentPage);
 
     const warm = async () => {
-      for (const url of key ? key.split(",") : []) {
+      for (const url of targets) {
         if (cancelled) return;
-        if (warmed.has(url)) continue;
-        warmed.add(url);
-        try {
-          await fetch(url, { priority: "low" });
-        } catch {
-          // 预热失败不影响正常浏览，用户点击时仍会走正常编译流程
-        }
+        warmRoute(url);
         // 逐篇错开，避免连续请求抢满 dev 服务的编译队列
-        await new Promise((resolve) => window.setTimeout(resolve, 100));
+        await new Promise((resolve) => window.setTimeout(resolve, WARM_STAGGER_MS));
       }
     };
 
@@ -64,7 +57,7 @@ export function RouteWarmup({ urls }: { urls: string[] }) {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [key]);
+  }, [key, currentPage]);
 
   return null;
 }

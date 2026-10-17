@@ -50,7 +50,8 @@ export default async function BlogPage({
           ]}
         />
         <div className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-          <RouteWarmup urls={posts.map((post) => `/blog/${post.slug}`)} />
+          {/* 传完整有序列表：预热按「当前页 + 往后一页」自行取用，接入分页后只需补 currentPage */}
+          <RouteWarmup urls={posts.map((post) => `/blog/${post.slug}`)} currentPage={0} />
           <BlogList posts={posts} tags={tags} />
         </div>
       </div>

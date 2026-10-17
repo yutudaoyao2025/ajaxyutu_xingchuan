@@ -60,7 +60,7 @@ xingchuan/
 │   ├── site-header.tsx         # 导航栏（毛玻璃 + 移动端抽屉 + 语言切换）
 │   ├── site-footer.tsx         # 页脚
 │   ├── language-switcher.tsx   # 中 / EN 切换器
-│   ├── route-warmup.tsx       # 开发态路由预热（消除首次点击编译等待，见 docs/performance.md）
+│   ├── route-warmup.tsx       # 开发态路由预热（按页+悬停意图，见 docs/performance.md）
 │   ├── hero.tsx                # 首屏 Hero
 │   ├── stats-strip.tsx         # 数据统计（数字滚动动画）
 │   ├── post-card.tsx           # 文章卡片（featured / compact 两种变体）
@@ -78,6 +78,7 @@ xingchuan/
 ├── data/                       # 站点 / 个人 / 项目 / 成长（双语字段 Localized）
 ├── lib/
 │   ├── i18n/                   # 中英双系统（config 字典 + Localized 工具）
+│   ├── route-warm.ts           # 开发态路由预热策略（按页取数 / 去重 / 意图预热）
 │   ├── posts.ts                # MDX 内容管线（按 locale 读取 / 目录 / 阅读时长）
 │   ├── mdx.ts                  # MDX 编译选项（rehype 插件）
 │   ├── galaxy/                 # three.js 命令式 3D 星系（场景 / 几何 / 着色器 / 色板）
