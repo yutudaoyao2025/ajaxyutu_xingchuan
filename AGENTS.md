@@ -2,9 +2,15 @@
 
 > 本文件是 AI 协作者与本项目人类开发者的共同约定。任何修改请先读这里。
 
+## 🚦 动手之前
+
+**AI Agent 请先读 [`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** —— 里面有完整的交付流程、环境准备命令、CI/CD 机制、版本标签规范（轻量标签会被 `git push --follow-tags` 静默丢弃）、以及本机已知环境坑。
+
+本文件只讲**编码规范**，两者配合使用。
+
 ## 项目一句话
 
-Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX 的个人博客，当前为 Mock 数据前端阶段，后续接后端数据库并部署上线。
+Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX 的**中英双语**个人博客（站点名「星川」，作者 Ajax玉兔），已接入 GitHub + GitHub Actions CI，Vercel 自动部署。远端仓库 `github.com/yutudaoyao2025/ajaxyutu_xingchuan`（Private）。
 
 ## 编码约定
 
@@ -50,7 +56,11 @@ test: 测试       chore: 构建/杂项
 
 ## 后续路线
 
-- [ ] 接入后端数据库（文章 / 项目 / 访客数据）
-- [ ] 暗色模式（主题令牌已预留，仅需扩展 `@theme` + `dark` 变体）
-- [ ] 部署上线（Vercel + 自定义域名）
+- [x] 暗色 / 亮色双主题（`data-theme` + 同构 layout effect 防闪烁）
+- [x] 中英双语系统（`app/[locale]/` + `proxy.ts` + hreflang/sitemap）
+- [x] GitHub 私有仓库 + GitHub Actions CI（见 `docs/AGENT-GUIDE.md`）
+- [x] 站点图标与头像替换
+- [ ] Vercel 部署上线 + 绑定域名 ajaxyutu.com
 - [ ] 评论 / 点赞等互动能力（服务端 Actions）
+- [ ] RSS 订阅、sitemap 索引
+- [ ] 简历页 `/resume`
