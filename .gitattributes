@@ -1,0 +1,42 @@
+# 统一换行符，避免 Windows(CRLF) / Linux(LF) 差异导致 CI 失败
+
+# 默认：入库时统一转为 LF，检出时按平台自动处理
+* text=auto eol=lf
+
+# ---------- 必须保持 LF 的文件 ----------
+# shell 脚本（CRLF 会导致 Linux 上 ./script.sh 无法执行）
+*.sh text eol=lf
+*.bash text eol=lf
+
+# GitHub Actions 工作流（YAML 对缩进/换行敏感）
+.github/**/*.yml text eol=lf
+.github/**/*.yaml text eol=lf
+
+# 源码与配置
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mdx text eol=lf
+*.css text eol=lf
+*.mjs text eol=lf
+
+# ---------- 必须保持二进制的文件（禁止任何换行转换）----------
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.zip binary
