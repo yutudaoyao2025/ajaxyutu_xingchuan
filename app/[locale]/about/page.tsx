@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { Mail, Video } from "lucide-react";
+import { Mail } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
@@ -10,33 +9,64 @@ import { ButtonLink } from "@/components/ui/button";
 import { GithubIcon } from "@/components/icons";
 import AmbientGalaxy from "@/components/ambient-galaxy";
 import { profile, quickFacts } from "@/data/profile";
-import { nowList, skillGroups, timeline } from "@/data/growth";
-
-export const metadata: Metadata = {
-  title: "关于",
-  description: profile.intro,
-};
+import { readingList, skillGroups, timeline } from "@/data/growth";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageAlternates } from "@/lib/seo";
+import { pick, type Locale } from "@/lib/i18n/config";
 
 const socialIcons = {
   github: GithubIcon,
   mail: Mail,
-  video: Video,
 } as const;
 
-export default function AboutPage() {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+  return {
+    title: dict.about.title,
+    description: pick(loc, profile.intro),
+    alternates: pageAlternates(loc, "/about"),
+  };
+}
+
+export default async function AboutPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+
+  const journeyItems = timeline.map((item) => ({
+    date: item.date,
+    title: pick(loc, item.title),
+    description: pick(loc, item.description),
+    tag: pick(loc, item.tag),
+  }));
+  const stackGroups = skillGroups.map((group) => ({
+    name: pick(loc, group.name),
+    skills: group.skills,
+  }));
+
   return (
     <>
       {/* 静默星尘氛围背景(§7 L1):fixed z-0,内容 relative z-10 在其上 */}
       <AmbientGalaxy level="L1" />
       <div className="relative z-10">
         <PageHeader
-          label="ABOUT / 关于"
-          title="关于我"
-          description={profile.intro}
+          label={dict.about.label}
+          title={dict.about.title}
+          description={pick(loc, profile.intro)}
           stats={[
-            { label: "方向", value: "全栈开发" },
-            { label: "状态", value: profile.status.label },
-            { label: "坐标", value: profile.location },
+            { label: dict.about.stats.direction, value: dict.about.direction },
+            { label: dict.about.stats.status, value: pick(loc, profile.status.label) },
+            { label: dict.about.stats.location, value: pick(loc, profile.location) },
           ]}
         />
 
@@ -44,39 +74,41 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
           <div>
-            <SectionHeading index="01" label="PROFILE" title={`你好，我是 ${profile.name}`} />
+            <SectionHeading index="01" label="PROFILE" title={`${dict.about.profileGreeting} ${profile.name}`} />
             <div className="mt-8 space-y-5 text-base leading-relaxed text-ink-soft md:text-[17px]">
               {profile.bio.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <p key={index}>{pick(loc, paragraph)}</p>
               ))}
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
-              {profile.focus.map((item) => (
+              {profile.focus.map((item, index) => (
                 <span
-                  key={item}
+                  key={index}
                   className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-soft"
                 >
-                  {item}
+                  {pick(loc, item)}
                 </span>
               ))}
             </div>
 
             <div className="mt-14">
-              <SectionHeading index="02" label="NOW" title="最近在做" />
-              <ul className="mt-6 space-y-3">
-                {nowList.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm leading-relaxed text-ink-soft"
+              <SectionHeading index="02" label="READING" title={dict.about.reading} />
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {readingList.map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex items-baseline gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-brand/40"
                   >
-                    <span
-                      className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-sm bg-brand"
-                      aria-hidden
-                    />
-                    {item}
-                  </li>
+                    <span className="font-mono text-xs text-brand">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-sm text-ink-soft">{pick(loc, item.title)}</span>
+                    <span className="ml-auto shrink-0 font-mono text-[11px] text-muted">
+                      {pick(loc, item.author)}
+                    </span>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           </div>
 
@@ -93,21 +125,21 @@ export default function AboutPage() {
                 />
                 <div>
                   <p className="text-lg font-bold tracking-tight">{profile.name}</p>
-                  <p className="mt-1 text-sm text-muted">{profile.role}</p>
+                  <p className="mt-1 text-sm text-muted">{pick(loc, profile.role)}</p>
                   <p className="mt-1 font-mono text-xs text-brand">
-                    {profile.lab} · {profile.labRole}
+                    {pick(loc, profile.lab)} · {pick(loc, profile.labRole)}
                   </p>
                 </div>
               </div>
-              <p className="mono-label mt-6 text-muted">档案 / PROFILE</p>
+              <p className="mono-label mt-6 text-muted">{dict.about.archive}</p>
               <dl className="mt-5 space-y-4">
-                {quickFacts.map((fact) => (
+                {quickFacts.map((fact, index) => (
                   <div
-                    key={fact.label}
+                    key={index}
                     className="flex items-baseline justify-between gap-4 border-b border-line pb-3 last:border-b-0 last:pb-0"
                   >
-                    <dt className="shrink-0 font-mono text-xs text-muted">{fact.label}</dt>
-                    <dd className="text-right text-sm font-medium">{fact.value}</dd>
+                    <dt className="shrink-0 font-mono text-xs text-muted">{pick(loc, fact.label)}</dt>
+                    <dd className="text-right text-sm font-medium">{pick(loc, fact.value)}</dd>
                   </div>
                 ))}
               </dl>
@@ -117,10 +149,10 @@ export default function AboutPage() {
                   const external = social.href.startsWith("http");
                   return (
                     <a
-                      key={social.label}
+                      key={social.href}
                       href={social.href}
                       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      aria-label={social.label}
+                      aria-label={pick(loc, social.label)}
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-brand hover:text-brand"
                     >
                       <Icon size={15} />
@@ -139,29 +171,29 @@ export default function AboutPage() {
           <SectionHeading
             index="03"
             label="STACK"
-            title="技术栈"
-            description="按方向分组，陈列正在使用与学习的栈。诚实标注熟练度没有意义——会用、用深，作品里见。"
+            title={dict.about.stack}
+            description={dict.about.stackDesc}
           />
         </Reveal>
         <div className="mt-10">
-          <SkillCards groups={skillGroups} />
+          <SkillCards groups={stackGroups} />
         </div>
       </section>
 
       {/* 成长时间线 */}
       <section className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
         <Reveal>
-          <SectionHeading index="04" label="TIMELINE" title="成长时间线" />
+          <SectionHeading index="04" label="TIMELINE" title={dict.about.timeline} />
         </Reveal>
         <div className="mt-10">
           <Reveal>
-            <Timeline items={timeline} />
+            <Timeline items={journeyItems} />
           </Reveal>
         </div>
         <div className="mt-12 flex flex-wrap gap-3">
-          <ButtonLink href={`mailto:${profile.email}`}>给我发邮件</ButtonLink>
+          <ButtonLink href={`mailto:${profile.email}`}>{dict.about.email}</ButtonLink>
           <ButtonLink href="/projects" variant="outline">
-            先看看项目
+            {dict.about.viewProjects}
           </ButtonLink>
         </div>
       </section>

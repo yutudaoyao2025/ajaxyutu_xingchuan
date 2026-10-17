@@ -2,13 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-
-const stats = [
-  { value: 5, suffix: "", label: "篇博文", desc: "持续更新" },
-  { value: 4, suffix: "", label: "个项目", desc: "从 0 到 1" },
-  { value: 1280, suffix: "+", label: "次提交", desc: "GitHub" },
-  { value: 760, suffix: "", label: "天学习", desc: "从未停下" },
-];
+import { useParams } from "next/navigation";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, type Locale } from "@/lib/i18n/config";
 
 /** 进入视口后从 0 计数到目标值 */
 function Counter({ value, suffix }: { value: number; suffix: string }) {
@@ -40,8 +36,15 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 export function StatsStrip() {
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale);
+  const stats = dict.stats.items;
+
   return (
-    <section className="border-b border-line" aria-label="站点数据">
+    <section className="border-b border-line" aria-label={dict.stats.aria}>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-6 md:grid-cols-4">
         {stats.map((item, index) => (
           <div

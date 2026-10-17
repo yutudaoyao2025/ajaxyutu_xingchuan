@@ -11,37 +11,60 @@ import { mdxOptions } from "@/lib/mdx";
 import { getAllPosts, getAdjacentPosts, getPost, type Post } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 import { site } from "@/data/site";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageAlternates } from "@/lib/seo";
+import { locales, type Locale } from "@/lib/i18n/config";
 
 export const dynamicParams = false;
 
+/** 双语言 × 全部文章的组合静态参数 */
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const params: { locale: string; slug: string }[] = [];
+  for (const locale of locales) {
+    for (const post of getAllPosts(locale)) {
+      params.push({ locale, slug: post.slug });
+    }
+  }
+  return params;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const post = getPost(slug);
-  if (!post) return { title: "文章不存在" };
+  const { locale, slug } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+  const post = getPost(slug, loc);
+  if (!post) return { title: dict.post.notFound };
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: pageAlternates(loc, `/blog/${slug}`),
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt,
       publishedTime: post.date,
       tags: post.tags,
-      url: `${site.url}/blog/${post.slug}`,
+      url: `${site.url}/${locale}/blog/${post.slug}`,
     },
   };
 }
 
 /** 上一篇 / 下一篇卡片 */
-function AdjacentCard({ post, type }: { post: Post; type: "prev" | "next" }) {
+function AdjacentCard({
+  post,
+  type,
+  dict,
+  locale,
+}: {
+  post: Post;
+  type: "prev" | "next";
+  dict: ReturnType<typeof getDictionary>;
+  locale: Locale;
+}) {
   const isPrev = type === "prev";
   return (
     <Link
@@ -50,21 +73,27 @@ function AdjacentCard({ post, type }: { post: Post; type: "prev" | "next" }) {
         isPrev ? "sm:items-start" : "sm:items-end sm:text-right"
       }`}
     >
-      <span className="mono-label text-muted">{isPrev ? "上一篇" : "下一篇"}</span>
+      <span className="mono-label text-muted">{isPrev ? dict.post.prev : dict.post.next}</span>
       <span className="font-bold leading-snug tracking-tight transition-colors group-hover:text-brand">
         {post.title}
       </span>
-      <span className="font-mono text-[11px] text-muted">{formatDate(post.date)}</span>
+      <span className="font-mono text-[11px] text-muted">{formatDate(post.date, locale)}</span>
     </Link>
   );
 }
 
-export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const post = getPost(slug);
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+  const post = getPost(slug, loc);
   if (!post) notFound();
 
-  const { prev, next } = getAdjacentPosts(slug);
+  const { prev, next } = getAdjacentPosts(slug, loc);
 
   return (
     <>
@@ -80,7 +109,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-brand"
         >
           <ArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />
-          返回文章列表
+          {dict.post.back}
         </Link>
 
         {/* 文章头部 */}
@@ -88,11 +117,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays size={13} />
-              {formatDate(post.date)}
+              {formatDate(post.date, loc)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock size={13} />
-              {post.readingTime} 分钟阅读
+              {post.readingTime} {dict.post.minRead}
             </span>
           </div>
           <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-[2.75rem]">
@@ -119,7 +148,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         >
           <div className="absolute inset-0 hero-grid" aria-hidden />
           <span className="absolute bottom-4 left-5 font-mono text-xs text-white/60">
-            ~/content/posts/{post.slug}.mdx
+            ~/content/posts/{locale === "en" ? "en/" : ""}{post.slug}.mdx
           </span>
         </div>
 
@@ -136,18 +165,18 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </div>
 
         {/* 上下篇导航 */}
-        <nav className="mt-16 grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label="上下篇导航">
-          {prev ? <AdjacentCard post={prev} type="prev" /> : <div />}
+        <nav className="mt-16 grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label={dict.post.adjacentNav}>
+          {prev ? <AdjacentCard post={prev} type="prev" dict={dict} locale={loc} /> : <div />}
           {next ? (
-            <AdjacentCard post={next} type="next" />
+            <AdjacentCard post={next} type="next" dict={dict} locale={loc} />
           ) : (
             <Link
               href="/blog"
               className="card group flex flex-col items-end gap-2 p-5 text-right transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
             >
-              <span className="mono-label text-muted">回到列表</span>
+              <span className="mono-label text-muted">{dict.post.backToList}</span>
               <span className="inline-flex items-center gap-1.5 font-bold tracking-tight transition-colors group-hover:text-brand">
-                浏览全部文章
+                {dict.post.browseAll}
                 <ArrowRight size={14} />
               </span>
             </Link>

@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type ReactElement, type ReactNode } from "react";
+import { useParams } from "next/navigation";
 import { Check, Copy } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, type Locale } from "@/lib/i18n/config";
 
 /** 递归提取 React 节点中的纯文本（用于复制按钮） */
 function extractText(node: ReactNode): string {
@@ -41,6 +44,11 @@ function extractLanguage(node: ReactNode): string {
  */
 export function CodeBlock({ children }: { children?: ReactNode }) {
   const [copied, setCopied] = useState(false);
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale).code;
   const code = extractText(children).replace(/\n$/, "");
   const language = extractLanguage(children) || "text";
 
@@ -69,7 +77,7 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={copied ? "代码已复制" : "复制代码"}
+          aria-label={copied ? dict.copied : dict.copyAria}
           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
         >
           {copied ? (
@@ -77,7 +85,7 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
           ) : (
             <Copy size={12} />
           )}
-          {copied ? "已复制" : "复制"}
+          {copied ? dict.copied : dict.copy}
         </button>
       </div>
       {children}

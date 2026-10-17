@@ -1,3 +1,9 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, type Locale } from "@/lib/i18n/config";
+
 const techStack = [
   "Next.js 16",
   "React 19",
@@ -21,10 +27,16 @@ const techStack = [
  * 两组相同内容首尾相接，translateX(-50%) 实现无缝循环
  */
 export function TechMarquee() {
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale);
+
   return (
     <section
       className="overflow-hidden border-y border-line py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
-      aria-label="技术栈"
+      aria-label={dict.tech.aria}
     >
       <div className="flex w-max animate-marquee">
         {[0, 1].map((groupIndex) => (

@@ -1,17 +1,20 @@
 import Link from "next/link";
-import { ArrowUp, Mail, Video } from "lucide-react";
+import { ArrowUp, Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { profile } from "@/data/profile";
 import { GithubIcon } from "@/components/icons";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pick, type Locale } from "@/lib/i18n/config";
 
 const socialIcons = {
   github: GithubIcon,
   mail: Mail,
-  video: Video,
 } as const;
 
-export function SiteFooter() {
+/** 服务端组件:locale 由 layout 通过 props 传入(避免 useParams) */
+export function SiteFooter({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
+  const dict = getDictionary(locale);
 
   return (
     <footer className="relative z-10 border-t border-line/40 bg-transparent">
@@ -35,16 +38,16 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
-              {profile.tagline}
+              {pick(locale, profile.tagline)}
               <br />
-              这里记录一个计算机专业学生的成长轨迹。
+              {dict.footer.note}
             </p>
-            <p className="mt-4 font-mono text-xs text-muted">{profile.location}</p>
+            <p className="mt-4 font-mono text-xs text-muted">{pick(locale, profile.location)}</p>
           </div>
 
           {/* 导航 */}
-          <nav aria-label="页脚导航">
-            <p className="mono-label text-muted">导航</p>
+          <nav aria-label={dict.footer.nav}>
+            <p className="mono-label text-muted">{dict.footer.nav}</p>
             <ul className="mt-5 space-y-3 text-sm">
               {site.nav.map((item) => (
                 <li key={item.href}>
@@ -52,7 +55,7 @@ export function SiteFooter() {
                     href={item.href}
                     className="text-ink-soft transition-colors hover:text-brand"
                   >
-                    {item.label}
+                    {pick(locale, item.label)}
                   </Link>
                 </li>
               ))}
@@ -61,20 +64,20 @@ export function SiteFooter() {
 
           {/* 联系方式 */}
           <div>
-            <p className="mono-label text-muted">联系</p>
+            <p className="mono-label text-muted">{dict.footer.contact}</p>
             <ul className="mt-5 space-y-3 text-sm">
               {profile.socials.map((social) => {
                 const Icon = socialIcons[social.icon];
                 const external = social.href.startsWith("http");
                 return (
-                  <li key={social.label}>
+                  <li key={social.href}>
                     <a
                       href={social.href}
                       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
                       className="group inline-flex items-center gap-2.5 text-ink-soft transition-colors hover:text-brand"
                     >
                       <Icon size={14} className="text-muted transition-colors group-hover:text-brand" />
-                      {social.label}
+                      {pick(locale, social.label)}
                     </a>
                   </li>
                 );
@@ -86,13 +89,13 @@ export function SiteFooter() {
         {/* 底栏 */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
           <p className="font-mono text-xs text-muted">
-            © {year} {profile.name} · {site.name} · {site.space} · 使用 Next.js 16 构建
+            © {year} {profile.name} · {site.name} · {site.space} · {dict.footer.builtWith}
           </p>
           <a
             href="#main"
-            className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-brand"
+            className="group inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors hover:text-brand"
           >
-            回到顶部
+            {dict.common.backToTop}
             <ArrowUp size={12} className="transition-transform group-hover:-translate-y-0.5" />
           </a>
         </div>

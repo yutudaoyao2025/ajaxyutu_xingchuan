@@ -146,3 +146,66 @@
 | 改名链路 | 通过（title/OG/footer/package/lock 五处一致） | 无 |
 | 文章管线 | 通过 | 无 |
 | 项目/关于数据 | 通过（与用户口述逐条核对） | 占位社交链接待用户提供 |
+
+---
+
+## v6.1 逻辑审查记录（2026-10-17）
+
+> 范围：中英双系统行为链路 + 数据事实 + SEO 输出；每条均经生产环境实测取证
+
+### 1. 语言协商与切换（行为链路）
+
+| 场景 | 期望 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| 首次访问 `/`，无 cookie，Accept-Language 含 en | → `/en` | 307 → /en | ✅ |
+| 首次访问 `/`，cookie=NEXT_LOCALE=zh，Accept-Language=en | → `/zh`（cookie 优先） | 307 → /zh | ✅ |
+| 访问 `/`（curl 默认无语言头） | → 默认语言 zh | 307 → /zh | ✅ |
+| 已带前缀 `/zh/blog` | 直通不跳转 | 200 | ✅ |
+| 语言切换器点击（/zh/blog → EN） | 同路径换语言 | → /en/blog，内容为英文 | ✅ |
+| 静态资源 `/avatar.jpg` | 直通 | 修复前 307→404，修复后 200（见代码审查 R3-01） | ✅ 修复后 |
+
+### 2. 语言隔离（内容链路）
+
+| 检查项 | 实测 | 结论 |
+| --- | --- | --- |
+| EN 文章列表 | 5 篇英文标题 + 英文摘要 + 英文标签（Algorithms/Case Study…） | ✅ 中英互不串台 |
+| EN 文章详情 | 标题/摘要是文、日期 `August 25, 2026`、阅读时长 `5 min read`、文件路径含 `en/`、TOC 标题英文 | ✅ |
+| 上下篇导航 | 在同一语言内计算（getAdjacentPosts 按 locale 取集合） | ✅ |
+| 首页精选 | `getFeaturedPosts(3, locale)` 各语言取各自 featured | ✅ |
+| 标签筛选 | 由当前语言的 frontmatter tags 聚合 | ✅ |
+
+### 3. SEO 输出
+
+| 检查项 | 实测 | 结论 |
+| --- | --- | --- |
+| html lang | `/zh` → `lang="zh-CN"`；`/en` → `lang="en"` | ✅ |
+| hreflang | 每页输出 zh-CN / en / x-default 三条 alternate | ✅ |
+| canonical | 修复前全部指向语言根（重复内容风险）；修复后各页指向自身 URL | ✅ 修复后 |
+| sitemap | 18 条 URL（4 静态 ×2 语言 + 5 文章 ×2 语言） | ✅ |
+| 部署前提 | `site.url` 默认 `http://localhost:3000`，**上线必须设 `NEXT_PUBLIC_SITE_URL=https://ajaxyutu.com`**，否则 canonical/sitemap 指向本地 | ⚠️ 部署清单项 |
+
+### 4. 数据事实核对（用户口述 vs 站点数据）
+
+| 事实 | 落地 | 结论 |
+| --- | --- | --- |
+| 易迅 APP 2026.9.5–10.9、100+ 成员注册、源码见 address-book（仅我知，不展示） | projects[0]：期间、metrics 100+、highlight「100+ 成员数据迁移」；summary 已删源码路径 | ✅ |
+| CampusNote 2026.9.5–10.15、源码见 D:/uniapp/CampusNote（不展示） | projects[2]：期间正确、summary 已删路径 | ✅ |
+| 博客 2026.9.30–至今（维护中） | projects[1]：slug xingchuan、期间含「维护中」、统计计入进行中 | ✅ |
+| GitHub yutudaoyao2025 / 邮箱 2744187983@qq.com / ajax_yutu2025@outlook.com | profile.socials + 页头/页脚/关于页；B站占位已删 | ✅ |
+| 关于页介绍用指定文案 | profile.intro 与用户原文逐字一致（中英双版） | ✅ |
+| NOW 区换文章推荐（9 首诗词） | growth.readingList + 关于页 READING 区；「会唱」笔误按通行题名改为「会昌」 | ✅ |
+| 方向为全栈 | PageHeader stats / profile.focus / 技能栈（Java / Spring Boot 在列） | ✅ |
+
+### 5. 主题系统与 i18n 的交叉
+
+- 主题（localStorage `moji-theme`）与语言（cookie `NEXT_LOCALE`）相互独立，互不覆盖 ✅
+- 两种语言下选中态、画廊粒子、主题切换均走既有链路，未因路由重构回归（截图复核）✅
+
+### 6. 结论
+
+| 模块 | 逻辑审查 | 遗留 |
+| --- | --- | --- |
+| 语言协商/切换 | 通过（6 场景实测） | 无 |
+| 内容语言隔离 | 通过（5 项实测） | 无 |
+| SEO | 通过（修复 canonical 后） | 部署需设 NEXT_PUBLIC_SITE_URL |
+| 数据事实 | 通过（7 组逐条核对） | 无 |

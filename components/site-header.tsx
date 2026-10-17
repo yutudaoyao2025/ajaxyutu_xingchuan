@@ -2,20 +2,31 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { site } from "@/data/site";
 import { profile } from "@/data/profile";
 import { GithubIcon } from "@/components/icons";
 import { useTheme } from "@/components/theme-provider";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { cn } from "@/lib/utils";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, pick, stripLocalePrefix, type Locale } from "@/lib/i18n/config";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggle } = useTheme();
+
+  /* 去掉语言前缀后的路径(导航高亮用) */
+  const barePathname = stripLocalePrefix(pathname);
 
   /* 滚动后导航栏变为毛玻璃 */
   useEffect(() => {
@@ -57,8 +68,8 @@ export function SiteHeader() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
-      title={theme === "dark" ? "亮色模式" : "暗色模式"}
+      aria-label={theme === "dark" ? dict.header.switchToLight : dict.header.switchToDark}
+      title={theme === "dark" ? dict.header.switchToLight : dict.header.switchToDark}
       className={cn(
         "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
         iconBtn,
@@ -99,7 +110,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
           {site.nav.map((item) => {
             const active =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -110,7 +121,7 @@ export function SiteHeader() {
                   navLink(active),
                 )}
               >
-                {item.label}
+                {pick(locale, item.label)}
                 {active && (
                   <motion.span
                     layoutId="nav-active-underline"
@@ -125,6 +136,7 @@ export function SiteHeader() {
 
         {/* 桌面端右侧操作区 */}
         <div className="hidden items-center gap-2 md:flex">
+          <LanguageSwitcher />
           {themeButton}
           <a
             href={profile.socials[0].href}
@@ -145,13 +157,14 @@ export function SiteHeader() {
               ctaBtn,
             )}
           >
-            联系我
+            {dict.header.contact}
             <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        {/* 移动端操作区：主题切换 + 菜单 */}
+        {/* 移动端操作区：语言切换 + 主题切换 + 菜单 */}
         <div className="flex items-center gap-2 md:hidden">
+          <LanguageSwitcher />
           {themeButton}
           <button
             type="button"
@@ -160,7 +173,7 @@ export function SiteHeader() {
               "flex h-10 w-10 items-center justify-center rounded-lg border",
               burger,
             )}
-            aria-label="打开菜单"
+            aria-label={dict.header.openMenu}
           >
             <Menu size={18} />
           </button>
@@ -186,7 +199,7 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink"
-                aria-label="关闭菜单"
+                aria-label={dict.header.closeMenu}
               >
                 <X size={18} />
               </button>
@@ -194,7 +207,7 @@ export function SiteHeader() {
             <nav className="flex flex-1 flex-col justify-center px-6" aria-label="移动端导航">
               {site.nav.map((item, index) => {
                 const active =
-                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
                 return (
                   <motion.div
                     key={item.href}
@@ -209,7 +222,7 @@ export function SiteHeader() {
                         active ? "text-brand" : "text-ink",
                       )}
                     >
-                      {item.label}
+                      {pick(locale, item.label)}
                       <span className="font-mono text-xs text-muted">0{index + 1}</span>
                     </Link>
                   </motion.div>
@@ -217,7 +230,7 @@ export function SiteHeader() {
               })}
             </nav>
             <div className="shrink-0 px-6 pb-10 font-mono text-xs leading-relaxed text-muted">
-              <p>{profile.location}</p>
+              <p>{pick(locale, profile.location)}</p>
               <p className="mt-1">{profile.email}</p>
             </div>
           </motion.div>

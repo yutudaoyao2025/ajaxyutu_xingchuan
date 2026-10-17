@@ -121,3 +121,46 @@
 | 删除组件无残留引用 | 符合（skill-bars / skills-cube / zz-debug / __scene 全链清零） |
 | 中文注释 / 英文标识符 | 符合 |
 | 无 any / strict 零错误 | 符合 |
+
+---
+
+## v6.1 代码审查记录（2026-10-17）
+
+> 范围：中英双语言系统 + 文章重写与英译 + 项目/关于数据修正 + 关于页改版
+> 方式：三轮——①自审（编码时同步）②独立评审子 agent（第三轮，429 限流未完成，由主流程执行同等清单）③修复后复核
+> 说明：独立评审子 agent 因平台 429 频率限制未产出，第三轮评审由主流程按同一清单逐项执行并实测取证
+
+### 轮次 1：自审发现（编码过程中当场修复）
+
+| 编号 | 严重度 | 问题 | 处置 |
+| --- | --- | --- | --- |
+| V6.1-R1-01 | 高 | theme-provider 同构 layout effect 首版误留 `useEffect : useEffect` 占位 | 立即改为 `useLayoutEffect : useEffect` |
+| V6.1-R1-02 | 中 | 项目页「进行中」统计不含「维护中」，博客改为维护中后显示 0 | 过滤条件增加「维护中」 |
+| V6.1-R1-03 | — | 文章详情探针访问 404 | 定位为 dev 按需编译竞态，curl 复测全部 200，非缺陷 |
+| V6.1-R1-04 | 低 | 英文版两篇 excerpt 内层双引号未转义，YAML 会被截断 | 内层改单引号 |
+
+### 轮次 3：独立评审清单（主流程执行）——全部带实测证据
+
+**阻塞级（已修复）**
+
+| 编号 | 问题 | 取证 | 处置 |
+| --- | --- | --- | --- |
+| V6.1-R3-01 | `proxy.ts` matcher 未排除 public 静态资源：`/avatar.jpg` 被 307 到 `/zh/avatar.jpg` → 404，全站头像破图 | 生产环境 playwright 实测 `naturalWidth=0`，EN 关于页截图头像位置显示破图图标 | matcher 改为 `"/((?!api|_next/\|.*\\.[a-zA-Z0-9]+$).*)"`：任何带扩展名的路径直接放行 |
+| V6.1-R3-02 | canonical 全部指向语言根：`/zh/blog`、`/en/about` 的 canonical 均为 `/zh`、`/en`，内页会被判重复内容 | curl 逐页检查 canonical | 新增 `lib/seo.ts#pageAlternates(locale, suffix)`，五个页面各自生成 canonical + 对应语言 hreflang，layout 不再下发 canonical |
+
+**建议级（已修复）**
+
+| 编号 | 问题 | 处置 |
+| --- | --- | --- |
+| V6.1-R3-03 | EN 页面遗留中文数据字段：状态「正在构建」、地点「江西 · 南昌」、学校、实验室、tagline、社交标签「邮箱」 | `data/profile.ts` 相关字段全部 Localized 化，消费方补 `pick()`；EN 关于页复测已全英文 |
+| V6.1-R3-04 | `lib/seo.ts` 首版相对导入 `./config` typecheck 报错 | 统一 `@/lib/i18n/config` 别名 |
+| V6.1-R3-05 | `key={social.label.en}` 类型不安全（Localized 允许纯字符串） | 改 `key={social.href}`（天然唯一） |
+| V6.1-R3-06 | 移动抽屉把地点**值**误换成字典**标签**（「坐标」），位置显示错误 | 改回 `pick(locale, profile.location)` |
+| V6.1-R3-07 | `dict.header.location` 成为死键 | zh/en 同时删除 |
+
+**可选优化（未做，记入 i18n.md 限制）**
+
+| 编号 | 问题 | 说明 |
+| --- | --- | --- |
+| V6.1-R3-08 | 站内链接不带语言前缀（`href="/blog"`），客户端跳转多一次 307 | 实测 77ms 完成、URL 正确、无可见闪烁；重构需改 8 处链接位，收益不抵风险，记为已知取舍 |
+| V6.1-R3-09 | 切换语言时丢失 query/hash | 博客搜索态切换语言后重置，属预期行为 |

@@ -1,10 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useParams } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import GalaxySceneWrapper from "@/components/galaxy-scene-wrapper";
 import TypewriterTitle from "@/components/typewriter-title";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, type Locale } from "@/lib/i18n/config";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -14,6 +17,12 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * 支持拖拽旋转 / 滚轮缩放 / 点击进入沉浸模式(Esc 退出，沉浸时文字完全退场)。
  */
 export function Hero() {
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale);
+
   return (
     <section className="home-hero">
       {/* WebGL 3D 场景（客户端延迟挂载，颜色随主题；点击进入沉浸模式） */}
@@ -39,7 +48,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.28, ease: EASE }}
         >
           <ButtonLink href="/blog" size="lg">
-            开始阅读
+            {dict.hero.startReading}
             <ArrowRight size={16} />
           </ButtonLink>
         </motion.div>
@@ -53,7 +62,7 @@ export function Hero() {
         transition={{ delay: 0.9, duration: 0.6 }}
         aria-hidden
       >
-        <span className="mono-label">SCROLL</span>
+        <span className="mono-label">{dict.hero.scroll}</span>
         <ChevronDown size={14} className="animate-bounce" />
       </motion.div>
     </section>

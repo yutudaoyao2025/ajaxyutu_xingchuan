@@ -35,46 +35,53 @@ npm run typecheck
 - **代码块增强**：shiki 语法高亮 + 语言标签 + 一键复制
 - **动效体系**：Framer Motion 滚动叙事、路由过渡、列表布局动画；CSS 3D 立方体与项目卡倾斜；全部尊重 `prefers-reduced-motion`
 - **SEO**：每页独立 metadata、`sitemap.xml`、`robots.txt`、语义化 HTML、无障碍跳转链接
+- **中英双系统**：`/[locale]` 路由 + 语言协商（cookie / Accept-Language），UI 与文章内容全双语，hreflang 标注
 
 ## 目录结构
 
 ```
 xingchuan/
 ├── app/                        # Next.js App Router
-│   ├── layout.tsx              # 根布局（字体 / metadata / 导航 / 页脚）
-│   ├── template.tsx            # 路由过渡动画
-│   ├── page.tsx                # 首页
-│   ├── not-found.tsx           # 404 页
+│   ├── [locale]/               # 语言路由段（zh / en，proxy 协商，根布局在此）
+│   │   ├── layout.tsx          # 根布局（html lang / 字体 / metadata / hreflang）
+│   │   ├── template.tsx        # 路由过渡动画
+│   │   ├── page.tsx            # 首页
+│   │   ├── not-found.tsx       # 404 页（语言从 pathname 推导）
+│   │   ├── blog/
+│   │   │   ├── page.tsx        # 文章列表（搜索 + 标签筛选）
+│   │   │   └── [slug]/page.tsx # 文章详情（MDX 渲染 + TOC + 上下篇）
+│   │   ├── projects/page.tsx   # 项目展示
+│   │   └── about/page.tsx      # 关于我
 │   ├── globals.css             # 设计系统（@theme 令牌 + 组件类 + MDX 排版）
 │   ├── icon.svg                # 站点图标
-│   ├── sitemap.ts / robots.ts  # SEO
-│   ├── blog/
-│   │   ├── page.tsx            # 文章列表（搜索 + 标签筛选）
-│   │   └── [slug]/page.tsx     # 文章详情（MDX 渲染 + TOC + 上下篇）
-│   ├── projects/page.tsx       # 项目展示
-│   └── about/page.tsx          # 关于我
+│   └── sitemap.ts / robots.ts  # SEO（sitemap 含双语全部 URL）
+├── proxy.ts                    # 语言协商（cookie > Accept-Language > 默认 zh）
 ├── components/
-│   ├── site-header.tsx         # 导航栏（毛玻璃 + 移动端抽屉）
+│   ├── site-header.tsx         # 导航栏（毛玻璃 + 移动端抽屉 + 语言切换）
 │   ├── site-footer.tsx         # 页脚
+│   ├── language-switcher.tsx   # 中 / EN 切换器
 │   ├── hero.tsx                # 首屏 Hero
 │   ├── stats-strip.tsx         # 数据统计（数字滚动动画）
 │   ├── post-card.tsx           # 文章卡片（featured / compact 两种变体）
 │   ├── tech-marquee.tsx        # 技术栈跑马灯（纯 CSS）
 │   ├── timeline.tsx            # 时间线
 │   ├── project-card.tsx        # 项目卡片（3D 倾斜）
-│   ├── skill-cards.tsx          # 技术栈卡片墙（分组陈列，无熟练度）
+│   ├── skill-cards.tsx         # 技术栈卡片墙（分组陈列，无熟练度）
 │   ├── blog-list.tsx           # 博客列表交互（客户端）
 │   ├── reading-progress.tsx    # 阅读进度条
 │   ├── toc.tsx                 # 文章目录
 │   ├── mdx/                    # MDX 组件（代码块 / 提示框 / 映射表）
 │   └── ui/button.tsx           # 按钮组件
-├── content/posts/*.mdx         # 博客文章（frontmatter + MDX）
-├── data/                       # Mock 数据（站点 / 个人 / 项目 / 成长）
+├── content/posts/*.mdx         # 博客文章（中文）
+├── content/posts/en/*.mdx      # 博客文章（英文）
+├── data/                       # 站点 / 个人 / 项目 / 成长（双语字段 Localized）
 ├── lib/
-│   ├── posts.ts                # MDX 内容管线（读取 / 目录 / 阅读时长）
+│   ├── i18n/                   # 中英双系统（config 字典 + Localized 工具）
+│   ├── posts.ts                # MDX 内容管线（按 locale 读取 / 目录 / 阅读时长）
 │   ├── mdx.ts                  # MDX 编译选项（rehype 插件）
-│   └── utils.ts                # cn() 与日期格式化
-└── docs/                       # 设计 / 审查 / 测试文档
+│   ├── galaxy/                 # three.js 命令式 3D 星系（场景 / 几何 / 着色器 / 色板）
+│   └── utils.ts                # cn() 与日期格式化（双语）
+└── docs/                       # 设计 / 审查 / 测试 / i18n 文档
 ```
 
 ## 内容管理
@@ -90,6 +97,8 @@ tags: ["Next.js", "前端"] # 标签
 featured: true            # 可选：首页精选
 ---
 ```
+
+英文版放 `content/posts/en/` 同名文件（`title` / `excerpt` / `tags` 译英，`date` / `featured` 保持一致）。
 
 正文支持标题（自动生成目录）、代码块（自动高亮 + 复制按钮）、提示框：
 

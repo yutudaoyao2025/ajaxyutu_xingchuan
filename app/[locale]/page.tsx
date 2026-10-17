@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Hero } from "@/components/hero";
 import { StatsStrip } from "@/components/stats-strip";
 import { PostCard } from "@/components/post-card";
@@ -10,9 +9,39 @@ import { Reveal } from "@/components/reveal";
 import AmbientGalaxy from "@/components/ambient-galaxy";
 import { getFeaturedPosts } from "@/lib/posts";
 import { timeline } from "@/data/growth";
+import { site } from "@/data/site";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageAlternates } from "@/lib/seo";
+import { pick, type Locale } from "@/lib/i18n/config";
 
-export default function HomePage() {
-  const featured = getFeaturedPosts();
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const loc = locale as Locale;
+  return {
+    description: pick(loc, site.description),
+    alternates: pageAlternates(loc),
+  };
+}
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+  const featured = getFeaturedPosts(3, loc);
+  const journeyItems = timeline.map((item) => ({
+    date: item.date,
+    title: pick(loc, item.title),
+    description: pick(loc, item.description),
+    tag: pick(loc, item.tag),
+  }));
 
   return (
     <>
@@ -29,10 +58,10 @@ export default function HomePage() {
           <Reveal>
             <SectionHeading
               index="01"
-              label="FEATURED"
-              title="精选文章"
-              description="记录真正想清楚的问题——学习笔记、工程实践与性能优化。"
-              action={{ label: "查看全部文章", href: "/blog" }}
+              label={dict.home.featuredLabel}
+              title={dict.home.featured}
+              description={dict.home.featuredDesc}
+              action={{ label: dict.home.viewAll, href: "/blog" }}
             />
           </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -51,15 +80,15 @@ export default function HomePage() {
           <Reveal>
             <SectionHeading
               index="02"
-              label="JOURNEY"
-              title="成长时间线"
-              description="从入学到实验室，再到确定方向——每一步都算数。"
-              action={{ label: "了解更多", href: "/about" }}
+              label={dict.home.journeyLabel}
+              title={dict.home.journey}
+              description={dict.home.journeyDesc}
+              action={{ label: dict.home.learnMore, href: "/about" }}
             />
           </Reveal>
           <div className="mt-12">
             <Reveal>
-              <Timeline items={timeline} />
+              <Timeline items={journeyItems} />
             </Reveal>
           </div>
         </section>

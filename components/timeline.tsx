@@ -1,7 +1,8 @@
-import type { TimelineItem } from "@/data/growth";
+/** 纯字符串时间线项(调用方已按 locale pick 好双语字段) */
+type PlainTimelineItem = { date: string; title: string; description: string; tag: string };
 
 /** 垂直时间线：等宽日期 + 品牌色节点 */
-export function Timeline({ items }: { items: TimelineItem[] }) {
+export function Timeline({ items }: { items: PlainTimelineItem[] }) {
   return (
     <ol className="relative space-y-10 border-l border-line pl-8">
       {items.map((item) => (

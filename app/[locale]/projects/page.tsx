@@ -1,17 +1,36 @@
-import type { Metadata } from "next";
 import { projects } from "@/data/projects";
 import { ProjectCard, ProjectsFooterNote } from "@/components/project-card";
 import { PageHeader } from "@/components/page-header";
 import AmbientGalaxy from "@/components/ambient-galaxy";
 import { Reveal } from "@/components/reveal";
 import { profile } from "@/data/profile";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { pageAlternates } from "@/lib/seo";
+import type { Locale } from "@/lib/i18n/config";
 
-export const metadata: Metadata = {
-  title: "项目",
-  description: "从实验室真实项目到独立练习作品——每一个项目都回答一个问题：我想用它解决什么。",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const dict = getDictionary(locale as Locale);
+  return {
+    title: dict.projects.title,
+    description: dict.projects.desc,
+    alternates: pageAlternates(locale as Locale, "/projects"),
+  };
+}
 
-export default function ProjectsPage() {
+export default async function ProjectsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const loc = locale as Locale;
+  const dict = getDictionary(loc);
+
   // 「进行中」统计:期间文案含「进行中」或「维护中」均视为活跃项目
   const ongoing = projects.filter(
     (project) => project.period.includes("进行中") || project.period.includes("维护中"),
@@ -23,13 +42,13 @@ export default function ProjectsPage() {
       <AmbientGalaxy level="L1" />
       <div className="relative z-10">
         <PageHeader
-          label="PROJECTS / 作品"
-          title="项目"
-          description="每一个项目都回答一个问题：我想用它解决什么。从实验室的真实需求，到一个人的练习场。"
+          label={dict.projects.label}
+          title={dict.projects.title}
+          description={dict.projects.desc}
           stats={[
-            { label: "项目", value: String(projects.length) },
-            { label: "进行中", value: String(ongoing) },
-            { label: "主力技术", value: "TypeScript" },
+            { label: dict.projects.stats.projects, value: String(projects.length) },
+            { label: dict.projects.stats.ongoing, value: String(ongoing) },
+            { label: dict.projects.stats.mainTech, value: "TypeScript" },
           ]}
         />
         <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">

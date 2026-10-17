@@ -122,3 +122,57 @@ Mock 数据阶段的前端验收**通过**。后续每轮功能迭代需重跑�
 ### 5. 结论
 
 v6.0 五项任务全部通过验收。遗留事项（不阻塞发布）：①用户头像待提供（当前 public/avatar.jpg 为占位图）②GitHub/Bilibili 真实链接待提供（当前为占位）。
+
+---
+
+## v6.1 测试记录（2026-10-17）
+
+> 范围：中英双语言系统 + 文章重写/英译 + 数据修正 + 关于页改版
+> 环境：生产构建 + `next start -p 3100`，全部请求 `curl --noproxy '*'` / playwright `--no-proxy-server` 直连
+> （本机存在 HTTP_PROXY 会污染 localhost 结果，见 BUG-009）
+
+### 1. 构建与类型
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-70 typecheck（tsc strict） | 通过（0 错误，多轮：i18n 改造后 / seo 修正后） |
+| TC-71 生产构建 | 通过：23 静态页（`/[locale]` 5 组路由 × zh/en + SEO 路由），Proxy 约定识别正常；耗时 26 分钟（Turbopack 增量） |
+
+### 2. 路由（11 条全绿）
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-72 语言协商 | `/` → 307 → `/zh`；`Accept-Language: en` → 307 → `/en`；cookie=NEXT_LOCALE=zh 时覆盖语言头 → `/zh` |
+| TC-73 中文路由 | /zh /zh/blog /zh/blog/js-to-ts-why /zh/projects /zh/about 全 200 |
+| TC-74 英文路由 | /en /en/blog /en/blog/waterfall-image-size /en/projects /en/about 全 200 |
+| TC-75 静态资源 | /avatar.jpg → 200（89KB），**修复前被 proxy 重定向导致全站破图** |
+| TC-76 语言切换器 | /zh/blog 点击 EN → /en/blog，内容为英文 |
+
+### 3. SEO
+
+| 用例 | 结果 |
+| --- | --- |
+| TC-77 html lang | /zh → `lang="zh-CN"`；/en → `lang="en"` |
+| TC-78 canonical | 各页指向自身 URL（/zh/blog、/en/about 等逐页核验；**修复前全部指向语言根**） |
+| TC-79 hreflang | 每页 zh-CN / en / x-default 三条 alternate |
+| TC-80 sitemap | 18 条 URL（4 静态 ×2 + 5 文章 ×2） |
+
+### 4. 双语内容与视觉（playwright 截图 13 张，零 pageerror）
+
+| 截图 | 验证点 |
+| --- | --- |
+| shot-v61-zh-home / en-home | 首页双语：导航、打字机标题（你好我是 Ajax玉兔 / Hello I'm AjaxYutu）、CTA、切换器、3D 星系与全屏粒子均正常 |
+| shot-i18n-zh/en-blog | 文章列表双语：5 篇标题摘要语言正确、标签独立（中文标签 vs Algorithms/Case Study） |
+| shot-i18n-zh/en-about | 关于页双语：intro、方向（全栈开发 / Full-stack）、状态（正在构建 / Building）、地点、学校、实验室、技能卡、时间线 |
+| shot-i18n-zh/en-article | 文章详情双语：日期（2026 年 8 月 25 日 / August 25, 2026）、阅读时长、文件路径含 en/、TOC 标题 |
+| shot-v61-zh-about-reading | 文章推荐区：9 首诗词双列网格 + 编号 + 作者；技术栈透明卡片；全屏星尘透出 |
+
+### 5. 数据核对（逻辑审查同步执行）
+
+- 易迅 APP 2026.09.05—10.09 / 100+ 成员；CampusNote 2026.09.05—10.15；博客 2026.09.30—至今（维护中）✅
+- 社交链接真实化（GitHub / QQ 邮箱 / Outlook），B站占位删除 ✅
+- 项目卡不再出现本机源码路径 ✅
+
+### 6. 结论
+
+v6.1 全部任务通过验证。部署前必做：设置 `NEXT_PUBLIC_SITE_URL=https://ajaxyutu.com`（否则 canonical/sitemap 指向 localhost）。

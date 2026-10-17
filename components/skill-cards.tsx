@@ -2,10 +2,9 @@
  * 技术栈卡片墙（v6.0 取代 skill-bars）
  * - 去掉熟练度自评：只按方向分组陈列技术栈（用户要求）
  * - 卡片透明：仅边框，透出全屏星尘背景
+ * 文案已在调用方按 locale pick 好,这里只收纯字符串
  */
-import type { SkillGroup } from "@/data/growth";
-
-export function SkillCards({ groups }: { groups: SkillGroup[] }) {
+export function SkillCards({ groups }: { groups: { name: string; skills: string[] }[] }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {groups.map((group, groupIndex) => (

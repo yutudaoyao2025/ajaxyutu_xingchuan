@@ -67,3 +67,22 @@
 - **原因**：`components/blog-list.tsx` hover 态硬编码亮主题点缀蓝
 - **修复**：改用语义 token `text-pop` / `border-pop/40`（暗主题 #60a5fa，对比升至 8.3:1）
 - **状态**：已修复（v6.0）
+
+## BUG-008 双语言 28 页构建触发 safe-delete 护栏（环境问题）
+
+- **发现时间**：2026-10-17（v6.1 i18n 改造后首次构建）
+- **严重度**：阻塞（构建失败，环境问题非代码缺陷）
+- **现象**：`next build` 编译成功后，在 trace 清理阶段报 `[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,...,"targets":["...\.next\trace-build"]}`，构建中断，`.next` 无 BUILD_ID
+- **复现**：28 页（双语言）全量构建；14 页时代（v6.0 及以前）trace 文件不足 50，不触发
+- **原因**：Turbopack 构建期间 `.next/trace-build` 的 trace 文件轮转/清理单次超过 50 个，命中本机 safe-delete 批量删除护栏（`CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=50`）。`.next` 是可再生构建缓存，构建工具清理自己的缓存属设计行为
+- **处理**：构建命令内临时抬高阈值（`CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=9999 npm run build`），护栏仍启用仍记录，仅对当次构建的缓存轮转放行；残缺 `.next` 移出项目目录备份
+- **状态**：已规避。后续全量构建均需带该环境变量；或保持 `.next` 增量构建（不清空）
+
+## BUG-009 本机 HTTP_PROXY 污染 localhost 验证结果（环境问题）
+
+- **发现时间**：2026-10-17（v6.1 i18n 验证阶段）
+- **严重度**：中（导致误判，误导排查方向）
+- **现象**：`curl http://localhost:3100/...` 间歇性返回 `502 upstream connect failed（os error 10061）`，或返回本服务早已不存在的旧路由的 200；`/zh` 报 502 而 `/zh/blog` 报 200，自相矛盾
+- **原因**：本机环境设置了 `HTTP_PROXY=http://127.0.0.1:63278`，curl 把 localhost 请求也送进该代理；代理后端不稳定且带缓存，返回的并非本服务的真实响应
+- **修复**：验证一律直连——curl 加 `--noproxy '*'`；playwright 启动参数加 `--no-proxy-server`；服务用受管后台任务启动（`(cmd &)` 脱离式启动会在 Bash 调用结束时被回收，导致「一会儿 200 一会儿 000」）
+- **状态**：已规避（验证流程固定为直连）

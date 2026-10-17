@@ -1,17 +1,26 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Search, X } from "lucide-react";
 import type { Post } from "@/lib/posts";
 import { PostCard } from "@/components/post-card";
 import { cn } from "@/lib/utils";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { locales, type Locale } from "@/lib/i18n/config";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TAG_PREVIEW = 6; // 默认展示的标签数（其余收进「更多」选择器）
 
 /** 博客列表：搜索 + 标签选择器（可多选） + 布局动画 */
 export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
+  const params = useParams();
+  const locale = (typeof params.locale === "string" && locales.includes(params.locale as Locale)
+    ? params.locale
+    : "zh") as Locale;
+  const dict = getDictionary(locale).blog;
+
   const [query, setQuery] = useState("");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -68,8 +77,8 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索标题 / 摘要 / 标签…"
-            aria-label="搜索文章"
+            placeholder={dict.search}
+            aria-label={dict.searchLabel}
             className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-4 font-mono text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
           />
         </div>
@@ -79,7 +88,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
           ref={pickerRef}
           className="relative flex flex-wrap items-center gap-2 lg:justify-end"
           role="group"
-          aria-label="标签筛选"
+          aria-label={dict.tagLabel}
         >
           {/* 已选标签 chips（可点 × 移除） */}
           {activeTags.map((tag) => (
@@ -114,7 +123,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
             aria-expanded={pickerOpen}
             className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-brand/40 hover:text-brand"
           >
-            {activeTags.length > 0 ? `已选 ${activeTags.length}` : "更多"}
+            {activeTags.length > 0 ? `${dict.selected} ${activeTags.length}` : dict.more}
             <ChevronDown size={12} className={cn("transition-transform", pickerOpen && "rotate-180")} />
           </button>
 
@@ -128,7 +137,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
                 transition={{ duration: 0.16 }}
                 className="absolute right-0 top-full z-20 mt-2 w-72 max-w-[82vw] rounded-xl border border-line bg-surface p-3 shadow-2xl"
               >
-                <p className="mono-label mb-2.5 text-muted">选择标签 · 可多选</p>
+                <p className="mono-label mb-2.5 text-muted">{dict.pickTags}</p>
                 <div className="flex max-h-60 flex-wrap gap-2 overflow-y-auto">
                   {tags.map((tag) => {
                     const active = activeTags.includes(tag);
@@ -156,7 +165,7 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
                     onClick={() => setActiveTags([])}
                     className="mt-3 font-mono text-xs text-muted transition-colors hover:text-ink"
                   >
-                    清除所选
+                    {dict.clear}
                   </button>
                 )}
               </motion.div>
@@ -167,9 +176,10 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
 
       {/* 结果统计（无障碍实时区域） */}
       <p className="mt-6 font-mono text-xs text-muted" aria-live="polite">
-        共 {filtered.length} 篇文章
+        {filtered.length}
+        {dict.resultUnit}
         {activeTags.length > 0 ? ` · ${activeTags.map((tag) => `#${tag}`).join(" ")}` : ""}
-        {query.trim() ? ` · 关键词「${query.trim()}」` : ""}
+        {query.trim() ? ` · ${query.trim()}` : ""}
       </p>
 
       {/* 文章列表 */}
@@ -192,14 +202,14 @@ export function BlogList({ posts, tags }: { posts: Post[]; tags: string[] }) {
         </motion.div>
       ) : (
         <div className="mt-6 flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong py-16 text-center">
-          <p className="font-mono text-sm text-muted">没有找到相关文章</p>
+          <p className="font-mono text-sm text-muted">{dict.noResult}</p>
           <button
             type="button"
             onClick={reset}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-mono text-xs text-ink-soft transition-colors hover:border-brand hover:text-brand"
           >
             <X size={12} />
-            重置筛选
+            {dict.clearFilters}
           </button>
         </div>
       )}

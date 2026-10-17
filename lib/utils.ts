@@ -11,19 +11,25 @@ const MONTHS = [
   "7 月", "8 月", "9 月", "10 月", "11 月", "12 月",
 ];
 
+const MONTHS_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
 function parseDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   return { y, m, d };
 }
 
 /**
- * 完整日期格式：2026 年 10 月 5 日
+ * 完整日期格式：zh=2026 年 10 月 5 日 / en=October 5, 2026
  * 手动拼接而非 toLocaleDateString，保证服务端/客户端渲染一致（无时区漂移）
  */
-export function formatDate(iso: string) {
+export function formatDate(iso: string, locale: "zh" | "en" = "zh") {
   if (!iso) return "";
   const { y, m, d } = parseDate(iso);
   if (!y || !m || !d) return iso;
+  if (locale === "en") return `${MONTHS_EN[m - 1]} ${d}, ${y}`;
   return `${y} 年 ${MONTHS[m - 1]}${d} 日`;
 }
 
