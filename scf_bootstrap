@@ -1,12 +1,21 @@
 #!/bin/sh
-# CloudBase HTTP 云函数启动脚本
+# CloudBase HTTP 云函数启动脚本（官方标准写法）
 #
-# ⚠️ 此文件必须是 LF 换行符（Unix 格式），否则部署后报 exec format error
-#    项目 .gitattributes 已加binary 声明防止 Git 自动转换
+# ⚠️ 必须保持 LF 换行符（Unix 格式），否则部署报 exec format error
+#    项目 .gitattributes 已声明 binary 防止 Git 自动转换
 #
-# CloudBase HTTP 云函数硬性要求监听 9000 端口
+# ─────────────────────────────────────────────
+# CloudBase HTTP 云函数硬性要求：监听 9000 端口
+# ─────────────────────────────────────────────
 export PORT=9000
 export NODE_ENV=production
 
-# standalone 产物入口（体积最小，冷启动更快）
+# ⚠️ 必须覆盖 HOSTNAME 为 0.0.0.0
+# Next.js standalone 的 server.js 中有：
+#     const hostname = process.env.HOSTNAME || '0.0.0.0'
+# 云函数容器会自动注入 HOSTNAME（容器主机名），导致服务只绑定该
+# 主机名而非所有网卡，HTTP 网关无法连接 → 响应为空的 443。
+export HOSTNAME=0.0.0.0
+
+# 官方标准路径：构建产物保留在 .next/standalone/ 下
 exec node .next/standalone/server.js

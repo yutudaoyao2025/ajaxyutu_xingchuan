@@ -2,29 +2,43 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 /**
- * 部署目标：CloudBase（腾讯云）/ Vercel
+ * 部署目标
  *
- * 两者构建产物要求不同，用 DEPLOY_TARGET 区分：
- * - cloudbase：需要 standalone 产物 + 关闭 next/image 优化（云函数环境无 Sharp）
- * - vercel（默认）：保持Next.js 默认行为，Vercel 自己会处理图片优化
+ * 三种构建产物形态，用 DEPLOY_TARGET 区分：
+ * - static（默认）：`output: 'export'` 纯静态导出，产物只有几 MB，
+ *   可放到任何静态托管（CloudBase 静态托管 / OSS / Pages），国内可访问。
+ *   代价：proxy.ts 语言协商中间件失效，需改用客户端重定向兜底。
+ * - cloudbase：standalone 产物，给 HTTP 云函数用（当前受上传体积限制，暂缓）
+ * - vercel：Next.js 默认行为，Vercel 自动处理
  *
- * 本地开发不设该变量，走vercel 分支，保证 `npm run dev` 与线上行为一致。
+ * 本地开发不设该变量，走 static 分支。
  */
-const deployTarget = process.env.DEPLOY_TARGET ?? "vercel";
+const deployTarget = process.env.DEPLOY_TARGET ?? "static";
+const isStatic = deployTarget === "static";
 const isCloudBase = deployTarget === "cloudbase";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
-  // CloudBase HTTP 云函数要求独立可运行产物（不依赖完整 node_modules）
+  ...(isStatic
+    ? {
+        // 纯静态导出：构建时生成所有 HTML，无需 Node 运行时
+        output: "export" as const,
+        // 静态导出不支持 next/image 的服务端优化，直接用原始图片
+        images: { unoptimized: true },
+      }
+    : {}),
+
   ...(isCloudBase ? { output: "standalone" as const } : {}),
 
-  images: {
-    // 云函数环境没有 Sharp 二进制依赖，不关会导致构建/运行时报错
-    // Vercel 自带图片优化，保持开启
-    ...(isCloudBase ? { unoptimized: true } : {}),
-  },
+  ...(!isStatic
+    ? {
+        images: {
+          ...(isCloudBase ? { unoptimized: true } : {}),
+        },
+      }
+    : {}),
 
   turbopack: {
     // 显式锁定项目根目录，避免上层目录的 lock 文件干扰工作区推断

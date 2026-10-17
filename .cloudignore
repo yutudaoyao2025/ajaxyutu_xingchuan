@@ -1,0 +1,24 @@
+# CloudBase 上传忽略清单
+# 只上传运行必需的产物与配置，node_modules 交由云端按 package.json 安装
+
+node_modules
+.git
+.github
+
+# 开发态缓存与构建中间物（standalone 产物必须保留）
+.next/dev
+.next/cache
+.next/trace
+.next/trace-build
+.next/turbopack
+.next/types
+.next/diagnostics
+.next/build
+.next/export-marker.json
+.next/*.nft.json
+
+# 本地日志与工具目录
+.next-dev.log
+.playwright-cli
+cloudbaserc.json
+scripts/prepare-cloudbase.sh
