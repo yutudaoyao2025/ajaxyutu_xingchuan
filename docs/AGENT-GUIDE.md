@@ -201,9 +201,12 @@ git cat-file -t v6.3.0   # 输出 "tag" =附注（好）；"commit" = 轻量（�
 
 ### 已知问题
 
+- **⚠️ 国内访问需 VPN（实测确认 2026-10-17）**：`vercel.app` 在国内被 **DNS 污染**——即使用 Google DNS `8.8.8.8` 查询也返回 Meta 的 IP 段（`2a03:2880:...`），直连 `HTTP 000`。这是系统性屏蔽，**无法通过配置绕过**。
+  - 若主要受众在国内 → 应迁移到 **腾讯云 Pages / 阿里云 Pages**（**注意 Cloudflare Pages 在国内也一般**）。本项目是纯静态 SSG（24 页全预渲染），迁移成本极低。
+  - 若留在 Vercel → **必须买自有域名并绑定**，可缓解 DNS 劫持，但流量仍走 Vercel 网络，不能保证稳定。
+  - 详见 `docs/domain-guide.md` 第七节
 - **Node 版本**：Vercel 默认可能不是 22。若构建报语法错误，需在 Vercel Project Settings 里显式设 Node 22。
 - **构建命令**：用默认 `npm run build` 即可（已含 `--turbopack`）。
-- **国内访问**：`vercel.app` 在国内不稳定，属已知待评估项，长期方案是绑定自定义域名 + 考虑国内平台。
 
 ---
 

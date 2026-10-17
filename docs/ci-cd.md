@@ -145,9 +145,11 @@ git commit + git push
 
 | 变量 | 值 | 后果 |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://ajaxyutu.com` 或你的 vercel.app 地址 | canonical / hreflang / sitemap 全部指向 localhost，搜索引擎收录会出问题 |
+| `NEXT_PUBLIC_SITE_URL` | `https://ajaxyutu.com`（**必须带 https://**） | 漏掉则 SEO 指向 localhost；**漏协议头直接构建失败**（见 `docs/bugs.md` BUG-014） |
 
 在 Vercel 控制台：Project → Settings → Environment Variables → 添加。
+
+**⚠️ 国内访问限制（实测 2026-10-17）**：Vercel 在国内被 DNS 污染，不挂代理无法访问 `vercel.app`。详见 `docs/domain-guide.md` 第七节。
 
 ---
 
