@@ -83,7 +83,7 @@ xingchuan/
 │   ├── mdx.ts                  # MDX 编译选项（rehype 插件）
 │   ├── galaxy/                 # three.js 命令式 3D 星系（场景 / 几何 / 着色器 / 色板）
 │   └── utils.ts                # cn() 与日期格式化（双语）
-└── docs/                       # 设计 / 审查 / 测试 / i18n 文档
+└── docs/                       # 设计 / 审查 / 测试 / i18n / 性能文档
 ```
 
 ## 内容管理
