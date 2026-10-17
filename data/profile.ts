@@ -24,23 +24,8 @@ export const profile = {
     zh: "我是易锦浩，江西水利电力大学计算机科学与技术专业大二学生。这个博客记录我学习路上的笔记与踩坑，也记录我对生活的思考。",
     en: "I'm Yi Jinhao, a sophomore in Computer Science at Jiangxi University of Water Resources and Electric Power. This blog documents the notes and pitfalls of my learning journey — and my thoughts on life along the way.",
   } as Localized,
-  bio: [
-    {
-      zh: "刚开始写代码时，我总是追求“跑起来就行”；进入大二、在实验室牵头真实项目之后，我开始明白：代码只是结果，工程化思维才是过程。每一次重构、每一轮评审、每一份文档，都是在为未来的自己铺路。",
-      en: "When I started writing code, \"good enough to run\" was my only bar. As a sophomore leading real projects in the lab, I came to understand: code is just the outcome — engineering thinking is the process. Every refactor, every review, every doc is paving the road for my future self.",
-    } as Localized,
-    {
-      zh: "这个博客记录我学习路上的笔记与踩坑，也记录我对设计与性能的思考。我不追求更新频率，只追求每一篇都真正想清楚。",
-      en: "This blog documents the notes and pitfalls of my learning journey, along with my thinking on design and performance. I don't chase publishing frequency — every post has to be fully thought through.",
-    } as Localized,
-  ],
-  focus: [
-    { zh: "全栈开发", en: "Full-stack" },
-    { zh: "Java / Spring Boot", en: "Java / Spring Boot" },
-    { zh: "React / Next.js", en: "React / Next.js" },
-    { zh: "TypeScript", en: "TypeScript" },
-    { zh: "AI 数据分析", en: "AI data analysis" },
-  ] as Localized[],
+  /* v6.2：关于页 PROFILE 区（含 bio 与 focus）按用户要求整块删除，
+     原文保留在 git 历史（v6.1 及更早）中，需要时可取回 */
   status: {
     label: { zh: "正在构建", en: "Building" } as Localized,
     detail: "Ajax玉兔 · 星川",

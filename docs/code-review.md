@@ -164,3 +164,40 @@
 | --- | --- | --- |
 | V6.1-R3-08 | 站内链接不带语言前缀（`href="/blog"`），客户端跳转多一次 307 | 实测 77ms 完成、URL 正确、无可见闪烁；重构需改 8 处链接位，收益不抵风险，记为已知取舍 |
 | V6.1-R3-09 | 切换语言时丢失 query/hash | 博客搜索态切换语言后重置，属预期行为 |
+
+---
+
+## v6.1.1 代码审查记录（2026-10-17）
+
+> 范围：删除文章详情封面 / 修复 markdown 表格 / 删除关于页 PROFILE 区 / 修复时间线节点 / 修复 layout 控制台报错
+> 方式：两轮代码审查 + 两轮逻辑审查（子 agent 仍处 429 限流窗口，本轮由主流程执行并全部实测取证）
+
+### 轮次 1：编码过程自审
+
+| 编号 | 严重度 | 问题 | 处置 |
+| --- | --- | --- | --- |
+| V6.2-R1-01 | 中 | 删除 PROFILE 区后区块编号未顺延（会与 READING 撞号） | READING→01、STACK→02、TIMELINE→03 |
+| V6.2-R1-02 | 低 | 删除 section 后 `profile.bio` / `profile.focus` / 字典 `profileGreeting` 变死数据 | 一并清理，文件内留注释说明原文在 git 历史（v6.1 及更早） |
+| V6.2-R1-03 | 低 | 删封面后正文间距 `mt-14` 显得松 | 收紧为 `mt-12` |
+| V6.2-R1-04 | — | 表格样式与窄屏横向滚动容器是否齐备 | 复核 `globals.css` 的 `.mdx-prose table/th/td` 与 `mdx-components.tsx` 的 Table wrapper 均已存在，无需改动 |
+
+### 轮次 2：逐文件复查与残留扫描
+
+| 检查项 | 结果 |
+| --- | --- |
+| 关于页 15 个导入逐一确认 | 全部仍在使用（tsconfig 未开 `noUnusedLocals`，手动逐符号核对） |
+| `hero-grid` CSS 是否成为死样式 | 否——文章卡封面仍在用（`post-card.tsx`） |
+| 文章页 `locale` 变量是否成为死变量 | 否——`generateMetadata` 的 OG url 仍在用 |
+| `remarkPlugins` 注册位置 | 正确（remark 阶段先于 rehype，不影响 shiki 与 slug 顺序） |
+| 时间线节点定位 | `-left-8 -translate-x-1/2`：与 `ol` 的 `pl-8` 精确抵消，圆心落在 `border-l` 上（实测圆心 169px / 竖线 168px），文字侧留 27px 间距 |
+| 新增依赖 | `remark-gfm@4.0.1` 写入 package.json 与 lock |
+
+### 本轮修复清单（全部有实测证据）
+
+| 编号 | 问题 | 取证 | 处置 |
+| --- | --- | --- | --- |
+| V6.2-R2-01 | **markdown 表格整体不渲染** | 用户截图 + 源码复核发现 `lib/mdx.ts` 只配 rehype 插件 | 装 `remark-gfm` 并注册 `remarkPlugins`（BUG-010） |
+| V6.2-R2-02 | **React 报错：组件内 script 不执行** + scroll-behavior 警告 | 用户控制台截图，定位 `layout.tsx:104` | 见逻辑审查轮次 1 的方案演进（BUG-011） |
+| V6.2-R2-03 | 文章详情顶部装饰封面无信息量 | 用户要求 | 删除整块（含 `hero-grid` 装饰层与路径角标） |
+| V6.2-R2-04 | 关于页 PROFILE 区与页头 intro 重复 | 用户要求 | 删除整块，编号顺延 |
+| V6.2-R2-05 | 时间线圆圈偏离竖线 26px 且压住日期首字 | 像素实测 + 用户截图 | 重定位为骑线居中 |

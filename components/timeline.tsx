@@ -7,8 +7,9 @@ export function Timeline({ items }: { items: PlainTimelineItem[] }) {
     <ol className="relative space-y-10 border-l border-line pl-8">
       {items.map((item) => (
         <li key={item.date} className="relative">
+          {/* 节点圆圈：骑在左侧竖线上（与 border-l 重合），垂直居中于日期行 */}
           <span
-            className="absolute -left-1.5 top-2 h-2.5 w-2.5 rounded-full border-2 border-brand bg-paper"
+            className="absolute -left-8 top-[5px] h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-brand bg-paper"
             aria-hidden
           />
           <div className="flex flex-wrap items-center gap-3">

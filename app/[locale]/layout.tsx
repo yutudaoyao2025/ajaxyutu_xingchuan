@@ -97,11 +97,22 @@ export default async function LocaleLayout({
     <html
       lang={htmlLang[locale as Locale]}
       data-theme="dark"
+      /* Next 路由过渡需要：显式声明 smooth，框架才能在切页时临时禁用平滑滚动 */
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${notoSansSC.variable} ${jetbrainsMono.variable} ${notoSerifSC.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/*
+          主题初始化脚本：必须在首屏绘制前设置 data-theme，否则暗/亮切换闪烁。
+          仅服务端渲染——SSR 产物里它是 head 内的同步内联脚本（首帧前执行，无闪烁）；
+          若客户端也渲染该标签，React 19 会抛「Encountered a script tag while rendering
+          React component」。注意 next/script(strategy=beforeInteractive) 并不解决这一点：
+          它把脚本注入到 body，实测主题要到第 3 帧才生效，反而引入了闪烁。
+        */}
+        {typeof window === "undefined" && (
+          <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        )}
       </head>
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>

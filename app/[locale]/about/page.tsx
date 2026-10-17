@@ -70,45 +70,26 @@ export default async function AboutPage({
           ]}
         />
 
-      {/* 个人介绍 + 档案侧栏 */}
+      {/* 文章推荐 + 档案侧栏 */}
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
           <div>
-            <SectionHeading index="01" label="PROFILE" title={`${dict.about.profileGreeting} ${profile.name}`} />
-            <div className="mt-8 space-y-5 text-base leading-relaxed text-ink-soft md:text-[17px]">
-              {profile.bio.map((paragraph, index) => (
-                <p key={index}>{pick(loc, paragraph)}</p>
-              ))}
-            </div>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {profile.focus.map((item, index) => (
-                <span
+            <SectionHeading index="01" label="READING" title={dict.about.reading} />
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {readingList.map((item, index) => (
+                <div
                   key={index}
-                  className="rounded-lg border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink-soft"
+                  className="flex items-baseline gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-brand/40"
                 >
-                  {pick(loc, item)}
-                </span>
+                  <span className="font-mono text-xs text-brand">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-sm text-ink-soft">{pick(loc, item.title)}</span>
+                  <span className="ml-auto shrink-0 font-mono text-[11px] text-muted">
+                    {pick(loc, item.author)}
+                  </span>
+                </div>
               ))}
-            </div>
-
-            <div className="mt-14">
-              <SectionHeading index="02" label="READING" title={dict.about.reading} />
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {readingList.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-baseline gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-brand/40"
-                  >
-                    <span className="font-mono text-xs text-brand">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-sm text-ink-soft">{pick(loc, item.title)}</span>
-                    <span className="ml-auto shrink-0 font-mono text-[11px] text-muted">
-                      {pick(loc, item.author)}
-                    </span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
@@ -169,7 +150,7 @@ export default async function AboutPage({
       <section className="mx-auto max-w-6xl px-6 pb-16 md:pb-24">
         <Reveal>
           <SectionHeading
-            index="03"
+            index="02"
             label="STACK"
             title={dict.about.stack}
             description={dict.about.stackDesc}
@@ -183,7 +164,7 @@ export default async function AboutPage({
       {/* 成长时间线 */}
       <section className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
         <Reveal>
-          <SectionHeading index="04" label="TIMELINE" title={dict.about.timeline} />
+          <SectionHeading index="03" label="TIMELINE" title={dict.about.timeline} />
         </Reveal>
         <div className="mt-10">
           <Reveal>

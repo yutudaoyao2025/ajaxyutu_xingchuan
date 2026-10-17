@@ -141,19 +141,8 @@ export default async function PostPage({
           </div>
         </header>
 
-        {/* 文件路径风格封面 */}
-        <div
-          className="relative mt-10 h-36 overflow-hidden rounded-2xl md:h-44"
-          style={{ background: "linear-gradient(135deg, #262626, #0a0a0a)" }}
-        >
-          <div className="absolute inset-0 hero-grid" aria-hidden />
-          <span className="absolute bottom-4 left-5 font-mono text-xs text-white/60">
-            ~/content/posts/{locale === "en" ? "en/" : ""}{post.slug}.mdx
-          </span>
-        </div>
-
         {/* 正文 + 目录 */}
-        <div className="mt-14 grid gap-12 xl:grid-cols-[minmax(0,1fr)_212px]">
+        <div className="mt-12 grid gap-12 xl:grid-cols-[minmax(0,1fr)_212px]">
           <div className="mdx-prose min-w-0">
             <MDXRemote
               source={post.content}

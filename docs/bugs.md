@@ -86,3 +86,24 @@
 - **原因**：本机环境设置了 `HTTP_PROXY=http://127.0.0.1:63278`，curl 把 localhost 请求也送进该代理；代理后端不稳定且带缓存，返回的并非本服务的真实响应
 - **修复**：验证一律直连——curl 加 `--noproxy '*'`；playwright 启动参数加 `--no-proxy-server`；服务用受管后台任务启动（`(cmd &)` 脱离式启动会在 Bash 调用结束时被回收，导致「一会儿 200 一会儿 000」）
 - **状态**：已规避（验证流程固定为直连）
+
+## BUG-010 Markdown 表格不渲染（内容管线缺 GFM 解析）
+
+- **发现时间**：2026-10-17（v6.2，用户截图指出「常见坑清单」显示为管道符原文）
+- **严重度**：高（5 篇文章共 48 行表格全部渲染错误，内容可读性受损）
+- **现象**：正文里的 Markdown 表格被原样输出为 `| 坑 | 现象 | 解法 | |---|---|…|` 单行文本，表格结构完全丢失
+- **根因**：`lib/mdx.ts` 的 MDX 编译选项只配了 rehype 插件（rehype-slug / rehype-pretty-code），**缺少 remark 侧的 `remark-gfm`**。GFM（GitHub Flavored Markdown）扩展才提供表格/删除线/任务列表解析，CommonMark 核心不认表格语法
+- **修复**：安装 `remark-gfm@4.0.1`，在 `mdxOptions.mdxOptions.remarkPlugins: [remarkGfm]` 注册；表格样式（`globals.css` 的 `.mdx-prose table/th/td`）与窄屏横向滚动容器（`mdx-components.tsx` 的 Table wrapper）本就存在，无需改动
+- **验证**：DOM 级验证 `table > thead > th`（坑/现象/解法）与 `tbody tr` 数量正确；亮/暗主题截图确认边框与等宽表头正常；移动端窄屏由 wrapper 横向滚动兜底
+- **状态**：已修复
+
+## BUG-011 根布局内联脚本在客户端不执行（控制台报错 + 浮层遮挡）
+
+- **发现时间**：2026-10-17（v6.2，用户截图：Next.js 错误浮层 "1 Issue"）
+- **严重度**：中（功能未失效，但开发态持续报错、错误浮层遮挡页面）
+- **现象**：控制台报 `Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client`（定位 `app/[locale]/layout.tsx:104`）；同时有 `Detected scroll-behavior: smooth on the <html> element` 警告
+- **根因**：主题初始化脚本以原生 `<script>` 写在根布局的 `<head>` 内——SSR 首屏能生效，但客户端渲染 React 组件时 React 19 会拒绝执行组件内的 script
+- **修复**：**仅服务端渲染**该脚本——`{typeof window === "undefined" && <script id="theme-init" …/>}`。SSR 产物中它仍是 `<head>` 内的同步内联脚本（首帧前执行，无闪烁），客户端渲染时不产出该标签，React 19 因此不再抛错；`<html>` 补 `data-scroll-behavior="smooth"` 消除滚动警告
+- **踩过的坑（已回退）**：先尝试 `next/script` 的 `strategy="beforeInteractive"`——控制台报错确实消失，但实测 dev 与**生产**产物里该脚本都被注入到 `</head>` **之后**（body 内），亮主题用户主题要到**第 3 帧**才生效，等于用「无报错」换来了「首屏闪烁」这种更严重的回归，已弃用
+- **验证**：逐帧采样（rAF×12）首帧即为正确主题，无闪烁；页面加载 console error = 0；连续两次客户端导航后仍 0 报错；生产与开发两种模式一致
+- **状态**：已修复
