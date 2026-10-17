@@ -1,0 +1,12 @@
+#!/bin/sh
+# CloudBase HTTP 云函数启动脚本
+#
+# ⚠️ 此文件必须是 LF 换行符（Unix 格式），否则部署后报 exec format error
+#    项目 .gitattributes 已加binary 声明防止 Git 自动转换
+#
+# CloudBase HTTP 云函数硬性要求监听 9000 端口
+export PORT=9000
+export NODE_ENV=production
+
+# standalone 产物入口（体积最小，冷启动更快）
+exec node .next/standalone/server.js

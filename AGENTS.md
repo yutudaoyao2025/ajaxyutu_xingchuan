@@ -8,9 +8,11 @@
 
 本文件只讲**编码规范**，两者配合使用。
 
+**部署相关**：[`docs/cloudbase-deploy.md`](docs/cloudbase-deploy.md)（国内方案，配置已就绪）、`docs/domain-guide.md`（域名与备案）、`docs/ci-cd.md`（Vercel 方案）。
+
 ## 项目一句话
 
-Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX 的**中英双语**个人博客（站点名「星川」，作者 Ajax玉兔），已接入 GitHub + GitHub Actions CI，Vercel 自动部署。远端仓库 `github.com/yutudaoyao2025/ajaxyutu_xingchuan`（Private）。
+Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + MDX 的**中英双语**个人博客（站点名「星川」，作者 Ajax玉兔），域名 **ajaxyutu.com**。已接入 GitHub + GitHub Actions CI，**双部署目标**：Vercel（海外备用）+ 腾讯云 CloudBase（国内访问，需 ICP 备案）。远端仓库 `github.com/yutudaoyao2025/ajaxyutu_xingchuan`（Private）。
 
 ## 编码约定
 
@@ -60,7 +62,9 @@ test: 测试       chore: 构建/杂项
 - [x] 中英双语系统（`app/[locale]/` + `proxy.ts` + hreflang/sitemap）
 - [x] GitHub 私有仓库 + GitHub Actions CI（见 `docs/AGENT-GUIDE.md`）
 - [x] 站点图标与头像替换
-- [ ] Vercel 部署上线 + 绑定域名 ajaxyutu.com
+- [x] 域名 ajaxyutu.com 已购买（83 元/年，腾讯云）
+- [ ] **ICP 备案**（等命名审核 1-2 工作日 → 备案 7-20 工作日）
+- [ ] CloudBase 部署（配置已就绪，见 `docs/cloudbase-deploy.md`）
 - [ ] 评论 / 点赞等互动能力（服务端 Actions）
 - [ ] RSS 订阅、sitemap 索引
 - [ ] 简历页 `/resume`

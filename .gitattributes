@@ -8,6 +8,11 @@
 *.sh text eol=lf
 *.bash text eol=lf
 
+# CloudBase HTTP 云函数启动脚本
+# ⚠️ 必须保持 LF：CRLF 会导致部署后报 exec format error
+# 声明为 binary 彻底阻止 Git 对其做任何换行转换
+scf_bootstrap binary
+
 # GitHub Actions 工作流（YAML 对缩进/换行敏感）
 .github/**/*.yml text eol=lf
 .github/**/*.yaml text eol=lf
