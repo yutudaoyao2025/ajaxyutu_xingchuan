@@ -123,7 +123,7 @@ CODEBUDDY_SAFE_DELETE_BULK_THRESHOLD=9999 DEPLOY_TARGET=cloudbase npm run build
 
 ```bash
 # 部署 HTTP 云函数（函数名建议 nextjs-app）
-tcb fn deploy nextjs-app --path . --override -e <你的环境ID>
+tcb fn deploy nextjs-app --path . --override -e xingchuan-d8gbucd9pa0ecb6e8
 
 # 配置访问路由
 tcb service create -f nextjs-app -p /
@@ -131,8 +131,11 @@ tcb service create -f nextjs-app -p /
 
 部署成功会拿到访问地址，形如：
 ```
-https://<环境ID>.<region>.app.tcloudbase.com/
+https://xingchuan-d8gbucd9pa0ecb6e8.sh-1.ap-shanghai.app.tcloudbase.com/
 ```
+
+> 📌 **本项目环境信息已确定**（2026-10-18创建），逐条可复制的执行清单见
+> [`docs/cloudbase-steps.md`](cloudbase-steps.md)。
 
 **🎉 这个地址不需要备案，国内可以直接访问。**
 
