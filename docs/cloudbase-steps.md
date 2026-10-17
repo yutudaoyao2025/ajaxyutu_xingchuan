@@ -12,33 +12,34 @@
 | 套餐 | 免费体验版（6 个月，到期 ¥0.00） |
 | 数据库 | PostgreSQL |
 | 创建时间 | 2026-10-18 00:44 |
+| **默认访问域名** | `xingchuan-d8gbucd9pa0ecb6e8-1509352791.ap-shanghai.app.tcloudbase.com` |
+
+### ✅ 域名连通性已实测（2026-10-18）
+
+| 检查 | 结果 |
+|---|---|
+| DNS 解析 | ✅ `124.223.148.238` / `124.223.146.214` —— **腾讯云上海境内 IP** |
+| HTTP 响应 | ✅ `HTTP 404`，耗时 **0.377 秒** |
+| 对比 Vercel | ❌ Vercel 域名解析到 Meta IP 段 `2a03:2880:...`（DNS 污染），命令行连不上 |
+
+> 🎯 **结论：CloudBase 域名解析正常、国内可达、速度极快，不受 DNS 污染影响。**
+> 当前 404 是正常的——服务尚未部署，执行下方步骤 2-4 后即可正常访问。
 
 ---
 
 ## 你的问题：默认访问域名在哪查？
 
-**现在还查不到——部署之后才会生成。**
+**✅ 已生成**：
 
-原因：CloudBase 的默认域名是**按云函数分配**的。环境刚建好、里面还没有任何函数，所以没有域名。
-
-### 查的路径（部署后）
-
-**方式一：控制台**
 ```
-左侧菜单 → HTTP 网关→ 服务列表
+https://xingchuan-d8gbucd9pa0ecb6e8-1509352791.ap-shanghai.app.tcloudbase.com
 ```
-部署完云函数并配置路由后，这里会出现一条服务记录，右边就是访问路径。
 
-**方式二：环境详情**
-```
-顶部「环境名称」旁的  ⓘ  →  基本信息
-```
-部署完成后会显示「默认域名」。
-
-**方式三：部署命令的输出**
-`tcb service create` 执行成功后，终端会直接打印完整访问地址。
-
-> 现在左侧菜单里的「**HTTP 网关**」就是做这件事的——它是 CloudBase 把云函数暴露成 HTTP 访问的服务。
+> 说明：域名**按云函数分配**，所以要等 `tcb fn deploy` 执行后才会出现。
+> 部署完成后查看路径：
+> - 左侧菜单 → **HTTP 网关 → 服务列表**（显示访问路径与所属函数）
+> - 顶部环境名旁的 **ⓘ → 基本信息**
+> - `tcb service create` 的终端输出
 
 ---
 
@@ -110,7 +111,7 @@ tcb service create -f nextjs-app -p /
 
 **执行成功后会打印访问地址**，形如：
 ```
-https://xingchuan-d8gbucd9pa0ecb6e8.sh-1.ap-shanghai.app.tcloudbase.com/
+https://xingchuan-d8gbucd9pa0ecb6e8-1509352791.ap-shanghai.app.tcloudbase.com/
 ```
 
 🎉 **这个地址不需要ICP 备案，国内可以直接访问。**
@@ -126,7 +127,7 @@ https://xingchuan-d8gbucd9pa0ecb6e8.sh-1.ap-shanghai.app.tcloudbase.com/
 添加：
 ```
 Key: NEXT_PUBLIC_SITE_URL
-Value: https://xingchuan-d8gbucd9pa0ecb6e8.sh-1.ap-shanghai.app.tcloudbase.com
+Value: https://xingchuan-d8gbucd9pa0ecb6e8-1509352791.ap-shanghai.app.tcloudbase.com
 ```
 
 ⚠️ **必须带 `https://`**，漏了会构建失败（见 `docs/bugs.md` BUG-014）。

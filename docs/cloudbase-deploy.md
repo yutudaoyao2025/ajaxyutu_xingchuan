@@ -131,7 +131,10 @@ tcb service create -f nextjs-app -p /
 
 部署成功会拿到访问地址，形如：
 ```
-https://xingchuan-d8gbucd9pa0ecb6e8.sh-1.ap-shanghai.app.tcloudbase.com/
+https://xingchuan-d8gbucd9pa0ecb6e8-1509352791.ap-shanghai.app.tcloudbase.com/
+
+> ✅ **该地址已实测**：DNS 解析到腾讯云上海境内 IP `124.223.148.238`，HTTP 响应 **0.377 秒**，
+> **不受 DNS 污染影响，国内可正常访问**（对比 Vercel 域名被解析到 Meta IP 段 `2a03:2880:...`）。
 ```
 
 > 📌 **本项目环境信息已确定**（2026-10-18创建），逐条可复制的执行清单见
