@@ -1,6 +1,7 @@
 import { getAllPosts, getAllTags } from "@/lib/posts";
 import { BlogList } from "@/components/blog-list";
 import { PageHeader } from "@/components/page-header";
+import { RouteWarmup } from "@/components/route-warmup";
 import AmbientGalaxy from "@/components/ambient-galaxy";
 import { formatDateShort } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -49,6 +50,7 @@ export default async function BlogPage({
           ]}
         />
         <div className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+          <RouteWarmup urls={posts.map((post) => `/blog/${post.slug}`)} />
           <BlogList posts={posts} tags={tags} />
         </div>
       </div>

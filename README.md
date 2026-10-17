@@ -60,6 +60,7 @@ xingchuan/
 │   ├── site-header.tsx         # 导航栏（毛玻璃 + 移动端抽屉 + 语言切换）
 │   ├── site-footer.tsx         # 页脚
 │   ├── language-switcher.tsx   # 中 / EN 切换器
+│   ├── route-warmup.tsx       # 开发态路由预热（消除首次点击编译等待，见 docs/performance.md）
 │   ├── hero.tsx                # 首屏 Hero
 │   ├── stats-strip.tsx         # 数据统计（数字滚动动画）
 │   ├── post-card.tsx           # 文章卡片（featured / compact 两种变体）

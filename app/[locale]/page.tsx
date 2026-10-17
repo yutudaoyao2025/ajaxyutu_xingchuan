@@ -6,6 +6,7 @@ import { TechMarquee } from "@/components/tech-marquee";
 import { Timeline } from "@/components/timeline";
 import { CtaBand } from "@/components/cta-band";
 import { Reveal } from "@/components/reveal";
+import { RouteWarmup } from "@/components/route-warmup";
 import AmbientGalaxy from "@/components/ambient-galaxy";
 import { getFeaturedPosts } from "@/lib/posts";
 import { timeline } from "@/data/growth";
@@ -49,6 +50,7 @@ export default async function HomePage({
       <AmbientGalaxy level="L1" />
 
       <div className="relative z-10">
+        <RouteWarmup urls={featured.map((post) => `/blog/${post.slug}`)} />
         <Hero />
 
         <StatsStrip />
