@@ -8,17 +8,32 @@ import type { Localized } from "@/lib/i18n/config";
 /**
  * 规范化站点地址
  *
- * 部署时NEXT_PUBLIC_SITE_URL 极易漏写协议头（填成 "example.vercel.app"），
+ * 部署时 NEXT_PUBLIC_SITE_URL 极易漏写协议头（填成 "example.vercel.app"），
  * 而 metadataBase 需要一个绝对 URL，否则 new URL() 抛 ERR_INVALID_URL
  * 直接让整站预渲染失败。这里做三层兜底：
- *   1. 空值 → 回落到本地开发地址
+ *   1. 空值 → 生产环境回落正式域名，开发环境回落 localhost
  *   2. 缺协议 → 按生产/开发补https/http
- *   3. 补完仍非法 → 回落本地开发地址（宁可SEO 指 localhost，也不能构建崩）
+ *   3. 补完仍非法 → 同上回落，并 console.warn 提示
+ *
+ * ⚠️ 曾经的坑：兜底值写死 http://localhost:3000，导致漏配环境变量时
+ *    整站 canonical / hreflang / sitemap 静默指向 localhost，
+ *    SEO 完全失效且不易察觉（2026-10-18 实测踩中）。
+ *    故生产环境兜底改用正式域名。
  */
+const PRODUCTION_URL = "https://www.ajaxyutu.com";
+
 function resolveSiteUrl(raw: string | undefined): string {
-  const fallback = "http://localhost:3000";
+  const isProduction = process.env.NODE_ENV === "production";
+  const fallback = isProduction ? PRODUCTION_URL : "http://localhost:3000";
   const value = (raw ?? "").trim();
-  if (!value) return fallback;
+  if (!value) {
+    if (isProduction) {
+      console.warn(
+        `[site] 生产环境未设置 NEXT_PUBLIC_SITE_URL，已回落到 ${PRODUCTION_URL}`,
+      );
+    }
+    return fallback;
+  }
 
   // 显式带协议则原样使用
   if (/^https?:\/\//i.test(value)) return value;
