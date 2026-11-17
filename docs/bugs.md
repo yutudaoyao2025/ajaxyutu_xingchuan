@@ -148,3 +148,41 @@
 - **验证**：14 组边界输入实测全部正确——缺协议自动补 https、localhost:3000→http、非法字符/空/纯空白→回落 localhost、全程不抛异常；`tsc --noEmit` exit 0；生产构建 24 页全 SSG
 - **预防**：环境变量填写规范必须写明**带`https://`**（已同步进 `docs/domain-guide.md` 与 `docs/AGENT-GUIDE.md`）
 - **状态**：已修复
+
+---
+
+## BUG-015：弹窗遮罩在暗色主题下变灰白（非压暗）
+
+- **发现**：v7.0 阅读弹窗上线前人工审核时，用户反馈「点击打开后背景是一层灰色的」，遮罩没有压暗效果反而发白，视觉上像蒙了一层灰。
+- **复现**：暗色主题（`data-theme="dark"`）下打开 /zh/about 任一诗词弹窗，背景呈灰白色。
+- **根因**：遮罩用了 `bg-ink/60`。但 `ink` 是**文字色令牌**，按设计在暗色主题下是**近白色**（`#fafafa`）——60% 的白盖在近黑背景上，结果就是灰色。语义色令牌随主题反转，不能用于遮罩。
+- **修复**：新增专用令牌 `--color-overlay: #000000`（固定纯黑，**不放进** `[data-theme="dark"]` 覆盖块，故不随主题反转），遮罩改用 `bg-overlay/60`。
+- **验证**：Playwright 读取计算样式，亮/暗两主题遮罩均为 `oklab(0 0 0 / 0.6)`（纯黑 60%）；截图确认背景正常压暗、弹窗清晰突出；typecheck exit 0。
+- **预防**：模态遮罩等"必须压暗"的场景，禁止复用 `ink` 这类随主题反转的语义色，须用固定色令牌。已记入 code-review。
+- **状态**：已修复
+
+## BUG-016：路由预热首次编译 MDX 触发 500（临时，非代码缺陷）
+
+- **现象**：用户审核时 DevTools 报两条 500（`blog/waterfall-image-size`、`blog/js-to-ts-fast`），控制台 `SyntaxError: Unexpected end of JSON input`。
+- **根因**：打开 about 页时 route-warmup 并发预取文章页，Turbopack **首次编译**这两篇 MDX 时缓存竞争产生半截 JSON。属 dev 首次编译的临时错误，非本次改动引入。
+- **验证**：随后单独 curl 两篇均 HTTP 200 且标题正确；其余文章一直 200；生产构建 24 页全 SSG 无任何 500。
+- **处置**：无需改代码，重试即恢复。线上为预渲染静态页，不存在该问题。
+- **状态**：已确认（非阻塞）
+
+---
+
+## BUG-017：QQ 图标形状错误（画成了幽灵状）
+
+- **现象**：用户审核截图反馈，档案卡新增的 QQ 图标显示为幽灵/水滴状，不是企鹅。
+- **根因**：初版 `QqIcon` 是我凭印象手写的 SVG path，路径不准确，渲染成畸形轮廓。
+- **修复**：改用 Simple Icons 官方 QQ 图标（simpleicons.org，CC0）的标准企鹅 path， voyez `M21.395 15.035...`。
+- **验证**：Playwright 读取渲染后 SVG path，确认以官方 path 开头；typecheck + build 通过。
+- **预防**：品牌图标一律取官方源（Simple Icons / 品牌官网），禁止手绘凭记忆写 path。
+- **状态**：已修复
+
+## BUG-018：点击复制 QQ 号缺少可见反馈提示
+
+- **现象**：初版点击后只有图标变勾，用户要求有明确的弹出提示。
+- **修复**：`CopyQqButton` 增加浮层 toast（`role=status` + `aria-live=polite`），屏幕顶部居中显示「已复制 QQ 号 2744187983」，2s 后消失；`pointer-events-none` 不拦截交互，尊重 reduced-motion。
+- **验证**：Playwright 实测——点击后 toast 出现且文案含号码、剪贴板内容正确、2s 后 toast 消失。截图存档 `qq-toast.png`。
+- **状态**：已修复

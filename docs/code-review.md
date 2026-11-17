@@ -273,3 +273,60 @@
 | --- | --- | --- | --- |
 | V6.2.1-R2-01 | 全量预热不可扩展 | 用户提问 + 120 篇模拟 | 按页取数，上限恒为 10 条 |
 | V6.2.1-R2-02 | 列表深处文章无预热覆盖 | 逻辑推演 | 卡片 hover/focus 意图预热兜底（实测插队生效） |
+
+---
+
+## v7.0 阅读弹窗（ReadingDialog）代码评审 — 2026-11-17
+
+### 变更范围
+| 文件 | 改动 |
+| --- | --- |
+| `components/reading-dialog.tsx` | 新增，客户端叶子组件，点击标题居中弹出诗词全文 |
+| `data/growth.ts` | `readingList` 由 2 字段扩为 5 字段（year / lines / background），原文经人民网校核 |
+| `app/[locale]/about/page.tsx` | 服务端 pick 成纯字符串后传给弹窗组件 |
+| `lib/i18n/dictionaries.ts` | about 段新增 4 条弹窗文案，中英键集合一致 |
+| `app/globals.css` | 新增 `font-serif` 令牌（复用已加载的 `--font-noto-serif-sc`）与 `dialog-in` 关键帧 |
+
+### 审查结论
+| 检查项 | 结论 |
+| --- | --- |
+| 客户端边界 | `"use client"` 只在叶子组件；数据由服务端 pick，未把整个 dictionary  bawór传进客户端 |
+| 类型安全 | strict 通过，`activeIndex: number \| null` 收窄正确，无 `any` |
+| 设计令牌 | 全部用 `bg-paper / text-ink / border-line / brand / muted / font-serif`，无硬编码色值 |
+| 动效 | 仅 `transform / opacity`；缓动统一 `cubic-bezier(0.22,1,0.36,1)`；`motion-reduce` + 全局 `@media` 双保险 |
+| 无障碍 | `role=dialog` + `aria-modal` + `aria-labelledby`；关闭按钮有 aria-label；焦点归还触发器；Esc 关闭 |
+| 设计红线 | 初版顶部用了 `backdrop-blur-sm`（擦玻璃拟态红线），评审后改为纯 `bg-paper` 实色，已移除 |
+| 滚动锁 | 复用 site-header 惯例（保存 previousOverflow + cleanup 恢复），无泄漏 |
+
+### 遗留
+无阻塞项。未来若加「上一篇/下一篇」切换，需在切换时重置 `closeButtonRef` 焦点，当前无此交互。
+
+### 复审修正（人工审核后）
+
+| 编号 | 问题 | 取证 | 处置 |
+| --- | --- | --- | --- |
+| v7.0-R3-01 | 遮罩 `bg-ink/60` 在暗色主题下发灰 | 用户截图 + Playwright 计算样式 | 新增固定黑令牌 `--color-overlay`，改用 `bg-overlay/60` |
+| v7.0-R3-02 | 顶部栏 `backdrop-blur-sm` 擦玻璃拟态红线 | 自审 | 改纯 `bg-paper` 实色 |
+
+教训：`ink` 是随主题反转的**文字色**，凡"必须压暗"的场景（模态遮罩）一律用固定色令牌，不可复用语义色。
+
+### v7.0 QQ 号复制按钮 代码评审 — 2026-11-17
+
+| 检查项 | 结论 |
+| --- | --- |
+| 客户端边界 | `CopyQqButton` 推到叶子节点 `"use client"`，about 页仍是服务端组件 |
+| 复制实现 | 复用 `CodeBlock` 的模式：clipboard API + execCommand 降级（非安全上下文） |
+| 反馈 | 点击后勾选 2s 复位，aria-label / title 同步切换，无障碍可读 |
+| 图标 | `QqIcon` 自绘（lucide v1 无品牌图标），与 `GithubIcon` 同签名同尺寸 |
+| 无障碍 | `aria-label` 含号码、键盘可达、`focus-visible:ring` |
+| 主题 | 全部语义色令牌，勾选用 emerald-500（语义反馈色，与 code-block 一致） |
+| typecheck / build | 均通过，24 页全 SSG |
+
+### v7.0 QQ 按钮复审 — 2026-11-17
+
+| 编号 | 问题 | 取证 | 处置 |
+| --- | --- | --- | --- |
+| v7.0-R4-01 | QQ 图标画成幽灵状 | 用户截图 | 换 Simple Icons 官方企鹅 path（CC0） |
+| v7.0-R4-02 | 点击缺可见提示 | 用户要求 | 加 toast 浮层（role=status，2s 消失，不拦截点击） |
+
+教训：品牌图标禁止手绘记忆 path，须取官方源。

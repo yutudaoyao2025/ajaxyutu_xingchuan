@@ -8,6 +8,8 @@ import { CtaBand } from "@/components/cta-band";
 import { ButtonLink } from "@/components/ui/button";
 import { GithubIcon } from "@/components/icons";
 import AmbientGalaxy from "@/components/ambient-galaxy";
+import { ReadingDialog, type ReadingCard } from "@/components/reading-dialog";
+import { CopyQqButton } from "@/components/copy-qq-button";
 import { profile, quickFacts } from "@/data/profile";
 import { readingList, skillGroups, timeline } from "@/data/growth";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -54,6 +56,21 @@ export default async function AboutPage({
     skills: group.skills,
   }));
 
+  /* 诗词数据由服务端 pick 成纯字符串，客户端组件只负责展示与交互 */
+  const readingCards: ReadingCard[] = readingList.map((item) => ({
+    title: pick(loc, item.title),
+    author: pick(loc, item.author),
+    year: item.year,
+    lines: item.lines[loc],
+    background: pick(loc, item.background),
+  }));
+  const readingLabels = {
+    hint: dict.about.readingHint,
+    close: dict.about.readingClose,
+    writtenIn: dict.about.readingWrittenIn,
+    background: dict.about.readingBackground,
+  };
+
   return (
     <>
       {/* 静默星尘氛围背景(§7 L1):fixed z-0,内容 relative z-10 在其上 */}
@@ -75,22 +92,7 @@ export default async function AboutPage({
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
           <div>
             <SectionHeading index="01" label="READING" title={dict.about.reading} />
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {readingList.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-baseline gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-brand/40"
-                >
-                  <span className="font-mono text-xs text-brand">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm text-ink-soft">{pick(loc, item.title)}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[11px] text-muted">
-                    {pick(loc, item.author)}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <ReadingDialog items={readingCards} labels={readingLabels} />
           </div>
 
           {/* 侧栏：档案卡片（透明，透出星尘） */}
@@ -140,6 +142,10 @@ export default async function AboutPage({
                     </a>
                   );
                 })}
+                <CopyQqButton
+                  qq="2744187983"
+                  labels={{ copy: dict.about.copyQq, copied: dict.about.copiedQq }}
+                />
               </div>
             </div>
           </aside>

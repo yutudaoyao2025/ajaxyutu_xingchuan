@@ -7,6 +7,7 @@
   /* ---------- 字体 ---------- */
   --font-sans: var(--font-noto-sans-sc), ui-sans-serif, system-ui, "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: var(--font-noto-serif-sc), "Songti SC", "SimSun", Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
     Consolas, monospace;
 
@@ -24,6 +25,8 @@
   --color-brand-ink: #171717; /* 墨黑 */
   --color-brand-ghost: rgba(0, 0, 0, 0.04); /* 强调浅底 */
   --color-pop: #2563eb; /* 点缀蓝（博客标题等；非墨蓝，现代蓝） */
+  /* 模态遮罩：固定纯黑，不随主题反转（ink 在暗色主题是白，不能用于遮罩） */
+  --color-overlay: #000000;
 
   /* ---------- 圆角 ---------- */
   --radius-card: 16px;
@@ -32,6 +35,18 @@
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-blink: blink 1.6s step-end infinite;
+
+  /* 阅读弹窗入场：位移 + 淡入，统一缓动（reading-dialog） */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 
   @keyframes marquee {
     from {
