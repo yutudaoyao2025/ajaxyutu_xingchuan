@@ -99,6 +99,26 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <ArrowUp size={12} className="transition-transform group-hover:-translate-y-0.5" />
           </a>
         </div>
+
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 border-t border-line pt-5 text-center text-xs text-muted sm:flex-row sm:gap-5">
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-brand"
+          >
+            赣ICP备2026027950号-1
+          </a>
+          <a
+            href="https://beian.mps.gov.cn/#/query/webSearch?code=36010902001451"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-brand"
+          >
+            <img src="/national-emblem.png" alt="" width={20} height={20} />
+            赣公网安备36010902001451号
+          </a>
+        </div>
       </div>
     </footer>
   );
