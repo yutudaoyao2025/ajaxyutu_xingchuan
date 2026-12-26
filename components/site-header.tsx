@@ -109,6 +109,13 @@ export function SiteHeader() {
         {/* 桌面端导航 */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
           {site.nav.map((item) => {
+            if (item.href === "/christmas/") {
+              return (
+                <a key={item.href} href="/christmas/index.html" className={cn("rounded-lg px-3.5 py-2 text-sm transition-colors", navLink(false))}>
+                  {pick(locale, item.label)}
+                </a>
+              );
+            }
             const active =
               item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
             return (
@@ -206,6 +213,14 @@ export function SiteHeader() {
             </div>
             <nav className="flex flex-1 flex-col justify-center px-6" aria-label="移动端导航">
               {site.nav.map((item, index) => {
+                if (item.href === "/christmas/") {
+                  return (
+                    <a key={item.href} href="/christmas/index.html" onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-line py-6 text-3xl font-bold tracking-tight text-ink transition-colors hover:text-brand">
+                      {pick(locale, item.label)}
+                      <span className="font-mono text-xs text-muted">0{index + 1}</span>
+                    </a>
+                  );
+                }
                 const active =
                   item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
                 return (
