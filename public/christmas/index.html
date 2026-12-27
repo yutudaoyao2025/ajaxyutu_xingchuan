@@ -41,7 +41,7 @@ body.still *{transition:none!important}
 #opening{position:fixed;inset:0;z-index:50;overflow:hidden;background:#070d27;opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s}
 #opening.opening-done{opacity:0;visibility:hidden;pointer-events:none}
 #film{display:block;width:100%;height:100%;object-fit:contain}
-@media(min-aspect-ratio:4/3) and (max-aspect-ratio:2/1),(min-aspect-ratio:9/20) and (max-aspect-ratio:2/3){#film{object-fit:cover}}
+@media(min-aspect-ratio:4/3) and (max-aspect-ratio:2/1),(min-aspect-ratio:23/50) and (max-aspect-ratio:2/3){#film{object-fit:cover}}
 #playFilm:not([hidden]){position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffe7bc;border:1px solid #edd59e85;border-radius:36px;background:#09132cce;padding:15px 34px;font:18px var(--serif)}
 #skipOpening{position:absolute;z-index:2;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;padding:12px 18px;border:1px solid #e6d49a88;border-radius:32px;background:#091a32b0;color:#f8e7be;font:12px var(--serif);letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(8px)}
 @media(max-width:600px){#skipOpening{font-size:11px;padding:10px 15px}}
