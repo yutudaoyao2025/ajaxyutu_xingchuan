@@ -8,6 +8,7 @@ import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { site } from "@/data/site";
 import { profile } from "@/data/profile";
 import { GithubIcon } from "@/components/icons";
+import { SiteNavLink } from "@/components/site-nav-link";
 import { useTheme } from "@/components/theme-provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { cn } from "@/lib/utils";
@@ -109,17 +110,10 @@ export function SiteHeader() {
         {/* 桌面端导航 */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
           {site.nav.map((item) => {
-            if (item.href === "/christmas/") {
-              return (
-                <a key={item.href} href="/christmas/index.html" className={cn("rounded-lg px-3.5 py-2 text-sm transition-colors", navLink(false))}>
-                  {pick(locale, item.label)}
-                </a>
-              );
-            }
             const active =
               item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
             return (
-              <Link
+              <SiteNavLink
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
@@ -136,7 +130,7 @@ export function SiteHeader() {
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-              </Link>
+              </SiteNavLink>
             );
           })}
         </nav>
@@ -213,14 +207,6 @@ export function SiteHeader() {
             </div>
             <nav className="flex flex-1 flex-col justify-center px-6" aria-label="移动端导航">
               {site.nav.map((item, index) => {
-                if (item.href === "/christmas/") {
-                  return (
-                    <a key={item.href} href="/christmas/index.html" onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-line py-6 text-3xl font-bold tracking-tight text-ink transition-colors hover:text-brand">
-                      {pick(locale, item.label)}
-                      <span className="font-mono text-xs text-muted">0{index + 1}</span>
-                    </a>
-                  );
-                }
                 const active =
                   item.href === "/" ? barePathname === "/" : barePathname.startsWith(item.href);
                 return (
@@ -230,8 +216,9 @@ export function SiteHeader() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.08 * index + 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <Link
+                    <SiteNavLink
                       href={item.href}
+                      onClick={() => setMenuOpen(false)}
                       className={cn(
                         "flex items-center justify-between border-b border-line py-6 text-3xl font-bold tracking-tight transition-colors",
                         active ? "text-brand" : "text-ink",
@@ -239,7 +226,7 @@ export function SiteHeader() {
                     >
                       {pick(locale, item.label)}
                       <span className="font-mono text-xs text-muted">0{index + 1}</span>
-                    </Link>
+                    </SiteNavLink>
                   </motion.div>
                 );
               })}

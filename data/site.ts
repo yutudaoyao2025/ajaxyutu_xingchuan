@@ -82,6 +82,6 @@ export const site = {
     { label: { zh: "博客", en: "Blog" } as Localized, href: "/blog" },
     { label: { zh: "项目", en: "Projects" } as Localized, href: "/projects" },
     { label: { zh: "关于", en: "About" } as Localized, href: "/about" },
-    { label: { zh: "圣诞节", en: "Christmas" } as Localized, href: "/christmas/" },
+    { label: { zh: "圣诞节", en: "Christmas" } as Localized, href: "/christmas/index.html" },
   ],
 } as const;

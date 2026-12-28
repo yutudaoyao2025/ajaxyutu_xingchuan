@@ -186,3 +186,9 @@
 - **修复**：`CopyQqButton` 增加浮层 toast（`role=status` + `aria-live=polite`），屏幕顶部居中显示「已复制 QQ 号 2744187983」，2s 后消失；`pointer-events-none` 不拦截交互，尊重 reduced-motion。
 - **验证**：Playwright 实测——点击后 toast 出现且文案含号码、剪贴板内容正确、2s 后 toast 消失。截图存档 `qq-toast.png`。
 - **状态**：已修复
+
+## BUG-019　页脚的圣诞节链接打开 404
+
+在中文或英文首页点击页脚的圣诞节链接可复现。页脚沿用导航配置里的 `/christmas/`，Next.js 去掉末尾斜杠后，语言代理把请求转向不存在的 `/zh/christmas` 或 `/en/christmas`。顶部菜单另写了完整文件名，所以能正常访问。
+
+已修复。所有入口直接打开 `/christmas/index.html`，旧地址在语言协商前重定向。多端验证见 TC-127 至 TC-130。

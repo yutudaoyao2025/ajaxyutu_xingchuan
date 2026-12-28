@@ -3,6 +3,7 @@ import { ArrowUp, Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { profile } from "@/data/profile";
 import { GithubIcon } from "@/components/icons";
+import { SiteNavLink } from "@/components/site-nav-link";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pick, type Locale } from "@/lib/i18n/config";
 
@@ -51,12 +52,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <ul className="mt-5 space-y-3 text-sm">
               {site.nav.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <SiteNavLink
                     href={item.href}
                     className="text-ink-soft transition-colors hover:text-brand"
                   >
                     {pick(locale, item.label)}
-                  </Link>
+                  </SiteNavLink>
                 </li>
               ))}
             </ul>
