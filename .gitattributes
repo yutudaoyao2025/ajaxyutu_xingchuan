@@ -45,3 +45,4 @@ scf_bootstrap binary
 *.eot binary
 *.pdf binary
 *.zip binary
+public/christmas/*.bin binary
